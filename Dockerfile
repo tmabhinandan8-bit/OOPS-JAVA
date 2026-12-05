@@ -7,7 +7,6 @@ RUN javac -d /app/out RealEstateBackend.java
 FROM eclipse-temurin:11-jre-alpine
 WORKDIR /app
 COPY --from=build /app/out /app/out
-COPY index.html /app/index.html
 COPY src/main/webapp /app/src/main/webapp
 
 ENV PORT=8080

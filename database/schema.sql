@@ -67,6 +67,7 @@ CREATE TABLE IF NOT EXISTS properties (
     pincode VARCHAR(10),
     approval_status ENUM('PENDING', 'APPROVED', 'REJECTED') DEFAULT 'PENDING',
     listing_status ENUM('AVAILABLE', 'UNDER_OFFER', 'SOLD', 'RENTED', 'INACTIVE') DEFAULT 'AVAILABLE',
+    video_url TEXT,
     is_featured BOOLEAN DEFAULT FALSE,
     rejection_reason TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

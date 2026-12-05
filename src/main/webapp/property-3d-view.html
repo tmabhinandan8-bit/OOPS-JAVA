@@ -3,16 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DreamHome | 3D Property Studio</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <title>DreamHome | Realistic 3D Architecture &amp; Land Studio</title>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
   <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
   <style>
-    :root { --bg: #0f172a; --emerald: #10b981; --text: #f8fafc; }
+    :root { --bg: #070b14; --emerald: #10b981; --cyan: #38bdf8; --text: #f8fafc; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #0f172a;
+      background: var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
@@ -20,7 +26,7 @@
       overflow: hidden;
     }
     .dh-studio-header {
-      background: rgba(15, 23, 42, 0.96);
+      background: rgba(7, 11, 20, 0.96);
       border-bottom: 1px solid rgba(255,255,255,0.08);
       padding: 8px 14px;
       display: flex;
@@ -78,6 +84,49 @@
     }
     #dh-3d-canvas-container:active { cursor: grabbing; }
 
+    /* Dimension & Land Improvement HUD Overlay */
+    #dimHud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9;
+      transition: opacity 0.25s;
+    }
+    .dim-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(7, 11, 20, 0.86);
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    #landAdvisorCard {
+      display: none;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 270px;
+      background: rgba(7, 11, 20, 0.90);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 10px;
+      padding: 12px 14px;
+      z-index: 16;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    }
+    #landAdvisorCard h4 { color: #34d399; font-size: 12px; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.4px; }
+    #landAdvisorCard ul { margin-left: 16px; margin-top: 4px; color: #cbd5e1; }
+    #landAdvisorCard li { margin-bottom: 3px; }
+
     model-viewer {
       position: absolute;
       inset: 0;
@@ -94,7 +143,7 @@
       bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(7, 11, 20, 0.84);
       color: #e2e8f0;
       padding: 4px 12px;
       border-radius: 14px;
@@ -108,7 +157,7 @@
     @media (max-width: 720px) {
       .dh-title { max-width: 140px; font-size: 12px; }
       .dh-pill { padding: 4px 6px; font-size: 10px; }
-      .hint-badge { display: none; }
+      .hint-badge, #landAdvisorCard { display: none !important; }
     }
   </style>
 </head>
@@ -117,7 +166,7 @@
 <div class="dh-studio-header">
   <div class="dh-brand-wrap">
     <div class="dh-logo">Dream<span>Home</span></div>
-    <span class="dh-badge">3D Studio</span>
+    <span class="dh-badge">PBR 3D Studio</span>
     <span class="dh-title" id="prop-heading">Loading...</span>
   </div>
 
@@ -128,24 +177,15 @@
       <button class="dh-pill" id="btnNight" onclick="setLighting('night', this)">🌙 Night</button>
     </div>
     <div class="dh-pill-group">
-      <button class="dh-pill" id="btnRotate" onclick="toggleRotate(this)">🔄 Auto-Rotate</button>
+      <button class="dh-pill active" id="btnDims" onclick="toggleDimensions(this)">📏 Dimensions</button>
+      <button class="dh-pill" id="btnRotate" onclick="toggleRotate(this)">🔄 Rotate</button>
       <button class="dh-pill" id="btnGlb" onclick="toggleGlbMode(this)">📦 GLB</button>
     </div>
   </div>
 </div>
 
 <div class="dh-rooms-bar">
-  <div class="dh-pill-group" id="roomButtons">
-    <button class="dh-pill active" onclick="focusRoom('exterior', this)">🏠 Exterior</button>
-    <button class="dh-pill" onclick="focusRoom('floorplan', this)">✂️ Full Interior</button>
-    <button class="dh-pill" onclick="focusRoom('living', this)">🛋️ Living</button>
-    <button class="dh-pill" onclick="focusRoom('kitchen', this)">🍳 Kitchen</button>
-    <button class="dh-pill" onclick="focusRoom('dining', this)">🍽️ Dining</button>
-    <button class="dh-pill" onclick="focusRoom('bedroom', this)">🛏️ Bedroom</button>
-    <button class="dh-pill" onclick="focusRoom('bathroom', this)">🚿 Bathroom</button>
-    <button class="dh-pill" onclick="focusRoom('pooja', this)">🛕 Pooja Room</button>
-    <button class="dh-pill" onclick="focusRoom('pool', this)">🏊 Pool</button>
-  </div>
+  <div class="dh-pill-group" id="roomButtons"></div>
   <div class="dh-meta">
     <span class="dh-arch-label" id="prop-arch-name"></span>
     <span id="prop-location">📍 Loading...</span>
@@ -154,6 +194,8 @@
 </div>
 
 <div id="dh-3d-canvas-container">
+  <div id="dimHud"></div>
+  <div id="landAdvisorCard"></div>
   <model-viewer
     id="glbViewer"
     src="/models/modern_home.glb"
@@ -164,21 +206,38 @@
     shadow-intensity="1.2"
     environment-image="neutral">
   </model-viewer>
-  <div class="hint-badge">Left-drag: Turn 360° freely · Right-drag: Pan · Scroll: Zoom · Click any room above</div>
+  <div class="hint-badge">Left-drag: Turn 360° freely · Right-drag: Pan · Scroll: Zoom · Toggle 📏 Dimensions above</div>
 </div>
 
 <script>
+// Global state for non-module button handlers
+window._focusRoom = null;
+window._setLighting = null;
+window._toggleRotate = null;
+window._toggleDims = null;
+window.focusRoom = (r, b) => window._focusRoom && window._focusRoom(r, b);
+window.setLighting = (m, b) => window._setLighting && window._setLighting(m, b);
+window.toggleRotate = (b) => window._toggleRotate && window._toggleRotate(b);
+window.toggleDimensions = (b) => window._toggleDims && window._toggleDims(b);
+window.toggleGlbMode = (btn) => {
+  const glb = document.getElementById('glbViewer');
+  btn.classList.toggle('active');
+  glb.classList.toggle('active', btn.classList.contains('active'));
+};
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
 const container = document.getElementById('dh-3d-canvas-container');
 const glbViewer = document.getElementById('glbViewer');
+const dimHud = document.getElementById('dimHud');
+const landCard = document.getElementById('landAdvisorCard');
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbeafe);
-scene.fog = new THREE.FogExp2(0xdbeafe, 0.009);
-
-const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 220);
-camera.position.set(16, 12, 18);
-
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// High-Dynamic-Range PBR Renderer + PMREM RoomEnvironment for realistic reflections
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setSize(container.clientWidth, container.clientHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
@@ -187,152 +246,249 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 container.appendChild(renderer.domElement);
 
-const controls = new THREE.OrbitControls(camera, renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xcce4fa);
+scene.fog = new THREE.FogExp2(0xcce4fa, 0.008);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.72;
+
+const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.1, 250);
+camera.position.set(16, 12, 18);
+
+const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enablePan = true;
 controls.enableZoom = true;
 controls.minDistance = 1.2;
-controls.maxDistance = 65;
+controls.maxDistance = 70;
 controls.minPolarAngle = 0;
 controls.maxPolarAngle = Math.PI;
 controls.autoRotate = false;
-controls.autoRotateSpeed = 0.8;
+controls.autoRotateSpeed = 0.75;
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.55);
 scene.add(ambientLight);
-const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.55);
+const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.65);
 scene.add(hemiLight);
-const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-dirLight.position.set(16, 26, 16);
+const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.75);
+dirLight.position.set(18, 28, 16);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.width = 2048;
 dirLight.shadow.mapSize.height = 2048;
-const sc = 22;
+const sc = 24;
 dirLight.shadow.camera.left = -sc;
 dirLight.shadow.camera.right = sc;
 dirLight.shadow.camera.top = sc;
 dirLight.shadow.camera.bottom = -sc;
+dirLight.shadow.bias = -0.0004;
 scene.add(dirLight);
 
-const interiorLights = [];
-
-function makeWoodTex() {
+// --- 512x512 Procedural PBR Canvas Textures (Diffuse + Bump) ---
+function createPbrTex(drawFn, repX = 3, repY = 3) {
   const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#9a6b42';
-  ctx.fillRect(0, 0, 128, 128);
-  for (let y = 0; y < 128; y += 16) {
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
-    ctx.fillRect(0, y, 128, 1);
+  c.width = 512; c.height = 512;
+  drawFn(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(repX, repY);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+const texStone = createPbrTex((ctx) => {
+  ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 64) {
+    ctx.fillStyle = 'rgba(0,0,0,0.09)'; ctx.fillRect(0, y, 512, 2);
+    const off = (y / 64) % 2 ? 64 : 0;
+    for (let x = off; x < 512; x += 128) ctx.fillRect(x, y, 2, 64);
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(4, 4);
-  return t;
-}
+  for (let i = 0; i < 6000; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
+    ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+  }
+}, 2, 2);
 
-function makeTileTex(c1, c2) {
-  const c = document.createElement('canvas');
-  c.width = 128; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = c1;
-  ctx.fillRect(0, 0, 128, 128);
-  ctx.fillStyle = c2;
-  for (let y = 0; y < 128; y += 32) ctx.fillRect(0, y, 128, 1.5);
-  for (let x = 0; x < 128; x += 32) ctx.fillRect(x, 0, 1.5, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(3, 3);
-  return t;
-}
+const texDarkStone = createPbrTex((ctx) => {
+  ctx.fillStyle = '#1e242d'; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 32) {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(0, y, 512, 2);
+    for (let x = (y/32)%2*64; x < 512; x += 128) ctx.fillRect(x, y, 2, 32);
+  }
+  for (let i = 0; i < 6000; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.06)';
+    ctx.fillRect(Math.random()*512, Math.random()*512, 2, 2);
+  }
+}, 3, 2);
 
-const woodFloorTex = makeWoodTex();
-const bathTileTex = makeTileTex('#e2e8f0', '#94a3b8');
-const kitchenTileTex = makeTileTex('#f1f5f9', '#cbd5e1');
-const athangudiTex = makeTileTex('#fef3c7', '#b45309');
+const texWood = createPbrTex((ctx) => {
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 32) {
+    ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(0, y, 512, 2);
+    ctx.fillStyle = (y/32)%2===0 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)';
+    ctx.fillRect(0, y+2, 512, 30);
+  }
+}, 3, 3);
 
+const texTile = createPbrTex((ctx) => {
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#cbd5e1';
+  for (let i = 0; i < 512; i += 64) { ctx.fillRect(0, i, 512, 2); ctx.fillRect(i, 0, 2, 512); }
+}, 3, 3);
+
+const texSoil = createPbrTex((ctx) => {
+  ctx.fillStyle = '#3d2b1f'; ctx.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 24) {
+    ctx.fillStyle = 'rgba(25, 16, 10, 0.45)'; ctx.fillRect(0, y, 512, 10);
+  }
+  for (let i = 0; i < 7000; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(60, 110, 45, 0.28)' : 'rgba(20, 12, 8, 0.35)';
+    ctx.fillRect(Math.random()*512, Math.random()*512, 3, 3);
+  }
+}, 4, 4);
+
+const texGrass = createPbrTex((ctx) => {
+  ctx.fillStyle = '#1f4926'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 9000; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(74, 150, 82, 0.3)' : 'rgba(15, 38, 18, 0.4)';
+    ctx.fillRect(Math.random()*512, Math.random()*512, 2, 3);
+  }
+}, 5, 5);
+
+const texWater = createPbrTex((ctx) => {
+  ctx.fillStyle = '#0891b2'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 90; i++) {
+    ctx.strokeStyle = 'rgba(165, 243, 252, 0.25)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(Math.random()*512, Math.random()*512, 10 + Math.random()*26, 0, Math.PI*2); ctx.stroke();
+  }
+}, 2, 2);
+
+const interiorLights = [];
 let houseGroup = null;
 let exteriorRoofGroup = null;
 let exteriorFrontWallsGroup = null;
+let proposedHouseOnPlotGroup = null;
 let currentViews = {};
+let dimAnchors = [];
+let showDims = true;
 
 function box(parent, w, h, d, mat, x, y, z, shadow = true) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   m.position.set(x, y, z);
-  m.castShadow = shadow;
-  m.receiveShadow = true;
+  m.castShadow = shadow; m.receiveShadow = true;
   parent.add(m);
   return m;
 }
-
 function cyl(parent, rt, rb, h, seg, mat, x, y, z) {
   const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
   m.position.set(x, y, z);
-  m.castShadow = true;
-  m.receiveShadow = true;
+  m.castShadow = true; m.receiveShadow = true;
   parent.add(m);
   return m;
 }
-
-function addTree(parent, x, z, sc = 1) {
+function addGlassFrame(parent, w, h, x, y, z, rotY, glassMat, frameMat) {
   const g = new THREE.Group();
-  g.position.set(x, 0, z);
-  cyl(g, 0.08 * sc, 0.14 * sc, 1.8 * sc, 10, new THREE.MeshStandardMaterial({ color: 0x4a3222, roughness: 0.9 }), 0, 0.9 * sc, 0);
-  [0x1e4625, 0x265830, 0x2f683a].forEach((col, i) => {
-    const s = new THREE.Mesh(new THREE.SphereGeometry((0.72 - i * 0.1) * sc, 14, 12), new THREE.MeshStandardMaterial({ color: col, roughness: 0.88 }));
-    s.position.set((i === 1 ? -0.35 : i === 2 ? 0.35 : 0) * sc, (2.0 - i * 0.12) * sc, (i === 1 ? 0.25 : -0.2) * sc);
-    s.scale.set(1.15, 0.85, 1.15);
-    s.castShadow = true;
-    g.add(s);
+  g.position.set(x, y, z); g.rotation.y = rotY;
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), glassMat));
+  const cols = Math.max(2, Math.round(w / 1.3));
+  for (let i = 0; i <= cols; i++) {
+    const mul = new THREE.Mesh(new THREE.BoxGeometry(0.05, h, 0.09), frameMat);
+    mul.position.x = -w/2 + (i*w)/cols;
+    g.add(mul);
+  }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.06, 0.09), frameMat);
+  top.position.y = h/2; g.add(top);
+  parent.add(g);
+}
+function addTree(parent, x, z, sc = 1) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  cyl(g, 0.07*sc, 0.13*sc, 1.8*sc, 10, new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.9 }), 0, 0.9*sc, 0);
+  [0x1c4223, 0x24522c, 0x2c6436].forEach((c, i) => {
+    const s = new THREE.Mesh(new THREE.SphereGeometry((0.7 - i*0.1)*sc, 16, 14), new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 }));
+    s.position.set((i===1?-0.35:i===2?0.35:0)*sc, (2.0 - i*0.12)*sc, (i===1?0.25:-0.2)*sc);
+    s.scale.set(1.15, 0.84, 1.15); s.castShadow = true; g.add(s);
   });
   parent.add(g);
 }
-
-// --- Furnished Room Builders ---
-function buildLivingFurniture(parent, cx, cz, mats) {
-  box(parent, 2.8, 0.04, 2.0, mats.rug, cx, 0.16, cz, false);
-  box(parent, 2.3, 0.45, 0.85, mats.sofa, cx, 0.36, cz - 1.0);
-  box(parent, 0.85, 0.45, 1.5, mats.sofa, cx - 0.8, 0.36, cz - 0.1);
-  box(parent, 1.2, 0.28, 0.65, mats.marble, cx + 0.1, 0.3, cz + 0.1);
-  box(parent, 1.8, 0.38, 0.38, mats.wood, cx, 0.34, cz + 1.4);
-  box(parent, 1.4, 0.8, 0.06, mats.dark, cx, 1.08, cz + 1.45);
+function addDim(label, x, y, z) {
+  const el = document.createElement('div');
+  el.className = 'dim-tag';
+  el.textContent = label;
+  dimHud.appendChild(el);
+  dimAnchors.push({ el, pos: new THREE.Vector3(x, y, z) });
 }
 
-function buildKitchenFurniture(parent, cx, cz, mats) {
+// --- Distinct Interior Room Builders (Different furniture & layouts per property type!) ---
+function buildModernLiving(parent, cx, cz, mats) {
+  box(parent, 2.8, 0.03, 2.0, mats.rug, cx, 0.16, cz, false);
+  box(parent, 2.4, 0.42, 0.85, mats.sofa, cx, 0.36, cz - 0.95);
+  box(parent, 0.85, 0.42, 1.5, mats.sofa, cx - 0.8, 0.36, cz - 0.05);
+  box(parent, 1.2, 0.28, 0.65, mats.marble, cx + 0.1, 0.3, cz + 0.1);
+  box(parent, 1.8, 0.36, 0.36, mats.wood, cx, 0.32, cz + 1.4);
+  box(parent, 1.45, 0.82, 0.05, mats.mullion, cx, 1.05, cz + 1.45);
+}
+function buildHeritageLiving(parent, cx, cz, mats) {
+  // Traditional Indian wooden swing (Jhoola) + carved teak diwan
+  box(parent, 2.8, 0.03, 2.2, mats.rug, cx, 0.16, cz, false);
+  box(parent, 2.2, 0.38, 0.9, mats.accent, cx - 0.2, 0.34, cz - 1.0); // Wooden Diwan
+  box(parent, 1.4, 0.08, 0.65, mats.wood, cx + 0.3, 0.65, cz + 0.9); // Jhoola swing seat
+  [-0.3, 0.9].forEach(ox => cyl(parent, 0.02, 0.02, 1.8, 8, mats.gold, cx + ox, 1.55, cz + 0.9));
+  box(parent, 0.9, 0.3, 0.6, mats.wood, cx - 0.2, 0.3, cz);
+}
+function buildOfficeInterior(parent, cx, cz, mats) {
+  // Reception, Glass Conference Room, Open Workstation Desks & Executive Cabin
+  // Conference table + 6 chairs (Front-Right)
+  box(parent, 3.0, 0.08, 1.3, mats.wood, cx + 2.6, 0.82, cz + 1.8);
+  for (let i = -1; i <= 1; i++) {
+    box(parent, 0.42, 0.45, 0.42, mats.sofa, cx + 2.6 + i*0.9, 0.36, cz + 1.0);
+    box(parent, 0.42, 0.45, 0.42, mats.sofa, cx + 2.6 + i*0.9, 0.36, cz + 2.6);
+  }
+  // Open Workstation Row (Front-Left)
+  for (let d = 0; d < 3; d++) {
+    const dx = cx - 3.6 + d*1.2;
+    box(parent, 1.0, 0.06, 0.7, mats.marble, dx, 0.78, cz + 1.8);
+    box(parent, 0.55, 0.35, 0.04, mats.mullion, dx, 1.02, cz + 1.6); // Monitor
+    box(parent, 0.4, 0.42, 0.4, mats.sofa, dx, 0.34, cz + 2.4);
+  }
+  // Executive Cabin (Back-Center)
+  box(parent, 2.0, 0.78, 0.9, mats.wood, cx - 0.2, 0.5, cz - 2.8);
+  box(parent, 0.5, 0.55, 0.5, mats.accent, cx - 0.2, 0.42, cz - 3.6);
+}
+function buildKitchen(parent, cx, cz, mats, isIsland = true) {
   box(parent, 2.6, 0.9, 0.65, mats.dark, cx, 0.58, cz - 1.2);
   box(parent, 2.65, 0.06, 0.7, mats.marble, cx, 1.04, cz - 1.2);
   box(parent, 2.2, 0.68, 0.4, mats.wood, cx - 0.1, 2.1, cz - 1.32);
   box(parent, 0.75, 1.9, 0.72, mats.chrome, cx + 1.0, 1.08, cz - 0.3);
-  box(parent, 1.6, 0.9, 0.75, mats.dark, cx, 0.58, cz + 0.8);
-  box(parent, 1.7, 0.06, 0.85, mats.marble, cx, 1.04, cz + 0.8);
-  [cx - 0.4, cx + 0.4].forEach(sx => cyl(parent, 0.16, 0.16, 0.62, 12, mats.accent, sx, 0.44, cz + 1.45));
+  if (isIsland) {
+    box(parent, 1.6, 0.9, 0.75, mats.dark, cx, 0.58, cz + 0.8);
+    box(parent, 1.7, 0.06, 0.85, mats.marble, cx, 1.04, cz + 0.8);
+    [cx - 0.4, cx + 0.4].forEach(sx => cyl(parent, 0.16, 0.16, 0.62, 12, mats.accent, sx, 0.44, cz + 1.45));
+  }
 }
-
-function buildDiningFurniture(parent, cx, cz, mats) {
-  box(parent, 1.8, 0.08, 1.05, mats.wood, cx, 0.82, cz);
-  [[-0.55, -0.4], [0.55, -0.4], [-0.55, 0.4], [0.55, 0.4]].forEach(([dx, dz]) => {
-    box(parent, 0.07, 0.72, 0.07, mats.dark, cx + dx, 0.44, cz + dz);
-  });
-  [[0, -0.75], [0, 0.75], [-1.15, 0], [1.15, 0]].forEach(([dx, dz]) => {
-    box(parent, 0.4, 0.45, 0.4, mats.accent, cx + dx, 0.36, cz + dz);
-  });
+function buildDining(parent, cx, cz, mats, isRound = false) {
+  if (isRound) {
+    cyl(parent, 0.95, 0.95, 0.08, 24, mats.glass, cx, 0.82, cz);
+    cyl(parent, 0.18, 0.25, 0.75, 16, mats.chrome, cx, 0.44, cz);
+  } else {
+    box(parent, 1.9, 0.08, 1.05, mats.wood, cx, 0.82, cz);
+    [[-0.6, -0.4], [0.6, -0.4], [-0.6, 0.4], [0.6, 0.4]].forEach(([dx, dz]) => box(parent, 0.07, 0.72, 0.07, mats.mullion, cx+dx, 0.44, cz+dz));
+  }
+  [[0, -0.8], [0, 0.8], [-1.2, 0], [1.2, 0]].forEach(([dx, dz]) => box(parent, 0.4, 0.45, 0.4, mats.accent, cx+dx, 0.36, cz+dz));
   cyl(parent, 0.2, 0.3, 0.18, 16, mats.glow, cx, 2.1, cz);
 }
-
-function buildBedroomFurniture(parent, cx, cz, mats) {
+function buildBedroom(parent, cx, cz, mats, fourPoster = false) {
   box(parent, 1.7, 0.32, 2.1, mats.wood, cx, 0.28, cz);
   box(parent, 1.6, 0.22, 2.0, mats.bed, cx, 0.52, cz);
   box(parent, 1.6, 0.14, 1.2, mats.duvet, cx, 0.6, cz + 0.35);
   box(parent, 0.62, 0.12, 0.38, mats.marble, cx - 0.4, 0.68, cz - 0.75);
   box(parent, 0.62, 0.12, 0.38, mats.marble, cx + 0.4, 0.68, cz - 0.75);
-  box(parent, 1.8, 1.0, 0.1, mats.wood, cx, 0.7, cz - 1.12);
-  box(parent, 0.42, 0.45, 0.42, mats.wood, cx - 1.15, 0.35, cz - 0.9);
-  cyl(parent, 0.12, 0.15, 0.22, 12, mats.glow, cx - 1.15, 0.7, cz - 0.9);
+  if (fourPoster) {
+    [[-0.8, -1.0], [0.8, -1.0], [-0.8, 1.0], [0.8, 1.0]].forEach(([px, pz]) => cyl(parent, 0.04, 0.04, 1.8, 10, mats.accent, cx+px, 1.2, cz+pz));
+  }
 }
-
-function buildBathroomFurniture(parent, cx, cz, mats) {
+function buildBathroom(parent, cx, cz, mats) {
   box(parent, 1.6, 0.5, 0.8, mats.marble, cx - 0.5, 0.38, cz - 0.9);
   box(parent, 1.35, 0.12, 0.6, mats.pool, cx - 0.5, 0.58, cz - 0.9, false);
   box(parent, 1.0, 1.9, 0.05, mats.glass, cx + 0.6, 1.1, cz - 0.4, false);
@@ -341,154 +497,261 @@ function buildBathroomFurniture(parent, cx, cz, mats) {
   box(parent, 0.5, 0.1, 0.38, mats.marble, cx - 0.5, 0.9, cz + 0.9);
   box(parent, 0.42, 0.4, 0.55, mats.marble, cx + 0.8, 0.32, cz + 0.9);
 }
-
-// --- Dedicated Indian Cultural Pooja / Temple Room Builder ---
-function buildPoojaTempleRoom(parent, cx, cz, mats) {
+function buildPoojaRoom(parent, cx, cz, mats) {
   const teak = new THREE.MeshStandardMaterial({ color: 0x6d3514, roughness: 0.45 });
-  const gold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.75, roughness: 0.25 });
-  const diyaGlow = new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, emissiveIntensity: 2.2 });
-  const rangoliMat = new THREE.MeshStandardMaterial({ color: 0xec4899, roughness: 0.8 });
-
-  // Marble Pooja Floor Mat + Rangoli
-  box(parent, 2.2, 0.04, 2.2, mats.marble, cx, 0.16, cz, false);
-  cyl(parent, 0.45, 0.45, 0.02, 24, rangoliMat, cx, 0.19, cz + 0.55);
-  cyl(parent, 0.24, 0.24, 0.025, 24, gold, cx, 0.195, cz + 0.55);
-
-  // Carved Teakwood Mandapam Base & Altar
+  const gold = mats.gold;
+  box(parent, 2.1, 0.04, 2.1, mats.marble, cx, 0.16, cz, false);
+  cyl(parent, 0.42, 0.42, 0.02, 24, new THREE.MeshStandardMaterial({ color: 0xec4899 }), cx, 0.19, cz + 0.55);
   box(parent, 1.5, 0.45, 0.9, teak, cx, 0.38, cz - 0.6);
   box(parent, 1.6, 0.06, 0.96, mats.marble, cx, 0.62, cz - 0.6);
-
-  // 4 Temple Pillars
-  [[-0.65, -0.95], [0.65, -0.95], [-0.65, -0.25], [0.65, -0.25]].forEach(([px, pz]) => {
-    cyl(parent, 0.06, 0.07, 1.35, 12, teak, cx + px, 1.3, cz + pz);
-  });
-
-  // Stepped Gopuram / Shikhar Temple Roof + Golden Kalash
+  [[-0.65, -0.95], [0.65, -0.95], [-0.65, -0.25], [0.65, -0.25]].forEach(([px, pz]) => cyl(parent, 0.055, 0.065, 1.35, 12, teak, cx+px, 1.3, cz+pz));
   box(parent, 1.6, 0.12, 1.0, teak, cx, 2.0, cz - 0.6);
   box(parent, 1.15, 0.18, 0.72, teak, cx, 2.15, cz - 0.6);
   box(parent, 0.7, 0.18, 0.45, gold, cx, 2.32, cz - 0.6);
-  cyl(parent, 0.02, 0.1, 0.28, 12, gold, cx, 2.54, cz - 0.6); // Golden Kalash spire
-
-  // Sacred Golden Idol & Brass Diya Oil Lamps
+  cyl(parent, 0.02, 0.1, 0.28, 12, gold, cx, 2.54, cz - 0.6);
   box(parent, 0.38, 0.48, 0.24, gold, cx, 0.88, cz - 0.65);
-  cyl(parent, 0.08, 0.14, 0.18, 12, gold, cx, 1.2, cz - 0.65); // Crown
   [-0.42, 0.42].forEach(dx => {
     cyl(parent, 0.06, 0.09, 0.22, 12, gold, cx + dx, 0.76, cz - 0.32);
-    cyl(parent, 0.04, 0.04, 0.08, 10, diyaGlow, cx + dx, 0.9, cz - 0.32); // Glowing Diya flame
+    cyl(parent, 0.04, 0.04, 0.08, 10, mats.glow, cx + dx, 0.9, cz - 0.32);
   });
-
-  // Warm Temple PointLight
-  const templeLight = new THREE.PointLight(0xfbbf24, 1.6, 6);
-  templeLight.position.set(cx, 1.7, cz - 0.2);
-  scene.add(templeLight);
-  interiorLights.push(templeLight);
+  const tl = new THREE.PointLight(0xfbbf24, 1.8, 6);
+  tl.position.set(cx, 1.7, cz - 0.2);
+  scene.add(tl);
+  interiorLights.push(tl);
 }
 
-const ARCH_THEMES = [
-  { wall: 0xf8fafc, dark: 0x1e293b, accent: 0xb45309, sofa: 0x334155 },
-  { wall: 0xfefce8, dark: 0x292524, accent: 0x0f766e, sofa: 0x44403c },
-  { wall: 0xe2e8f0, dark: 0x0f172a, accent: 0x0284c7, sofa: 0x1e293b },
-  { wall: 0xf5f5f4, dark: 0x27272a, accent: 0x9a3412, sofa: 0x3f3f46 },
-  { wall: 0xecfdf5, dark: 0x1e293b, accent: 0x15803d, sofa: 0x374151 }
-];
+const ACCENTS = [0xb45309, 0x0f766e, 0x0284c7, 0x9a3412, 0x15803d];
 
-function resolveArchModel(p) {
+function resolveArchType(p) {
   const cat = (p.categoryCode || 'RESIDENTIAL').toUpperCase();
   const title = (p.title || '').toLowerCase();
   const pid = Math.abs(Number(p.propertyId || 101));
-  if (title.includes('chettinad') || title.includes('nalukettu') || title.includes('pooja') || title.includes('temple') || title.includes('heritage') || title.includes('vastu') || title.includes('haveli')) return 'indian_heritage';
-  if (cat === 'COMMERCIAL' || title.includes('tech park') || title.includes('office')) return 'commercial';
+  if (cat === 'AGRICULTURAL' || title.includes('acre') || title.includes('coffee') || title.includes('plantation')) return 'agricultural';
+  if (cat === 'PLOT' || title.includes('plot') || title.includes('site')) return 'plot';
+  if (cat === 'COMMERCIAL' || title.includes('tech park') || title.includes('office') || title.includes('showroom')) return 'commercial';
+  if (title.includes('chettinad') || title.includes('nalukettu') || title.includes('pooja') || title.includes('heritage') || title.includes('vastu') || title.includes('haveli')) return 'indian_heritage';
   if (cat === 'BUILDING' || title.includes('penthouse') || title.includes('apartment') || title.includes('flat') || title.includes('sky')) return 'penthouse';
-  if (cat === 'FARMHOUSE' || cat === 'AGRICULTURAL' || title.includes('farm') || title.includes('plantation') || title.includes('estate')) return 'farmhouse';
-  if (cat === 'PLOT' || title.includes('plot') || title.includes('site') || title.includes('duplex') || title.includes('row house')) return 'duplex';
-  const styles = ['courtyard_villa', 'indian_heritage', 'duplex'];
-  return styles[pid % styles.length];
+  if (cat === 'FARMHOUSE' || title.includes('farm')) return 'farmhouse';
+  return (pid % 2 === 0) ? 'duplex' : 'courtyard_villa';
 }
 
-function buildDistinctPropertyModel(p) {
+function setRoomBar(buttons) {
+  const bar = document.getElementById('roomButtons');
+  bar.innerHTML = buttons.map(([id, label], idx) =>
+    `<button class="dh-pill ${idx===0?'active':''}" onclick="focusRoom('${id}', this)">${label}</button>`
+  ).join('');
+}
+
+function buildProperty3D(p) {
   if (houseGroup) scene.remove(houseGroup);
   interiorLights.forEach(l => scene.remove(l));
   interiorLights.length = 0;
+  dimHud.innerHTML = '';
+  dimAnchors = [];
+  landCard.style.display = 'none';
 
   const pid = Math.abs(Number(p.propertyId || 101));
-  const arch = resolveArchModel(p);
-  const th = ARCH_THEMES[pid % ARCH_THEMES.length];
+  const arch = resolveArchType(p);
+  const accent = ACCENTS[pid % ACCENTS.length];
+  const areaSqft = Number(p.propertyArea || 2400);
 
   houseGroup = new THREE.Group();
   exteriorRoofGroup = new THREE.Group();
   exteriorFrontWallsGroup = new THREE.Group();
+  proposedHouseOnPlotGroup = new THREE.Group();
+  proposedHouseOnPlotGroup.visible = false;
   houseGroup.add(exteriorRoofGroup);
   houseGroup.add(exteriorFrontWallsGroup);
+  houseGroup.add(proposedHouseOnPlotGroup);
 
   const mats = {
-    wall: new THREE.MeshStandardMaterial({ color: th.wall, roughness: 0.6 }),
-    dark: new THREE.MeshStandardMaterial({ color: th.dark, roughness: 0.55 }),
-    accent: new THREE.MeshStandardMaterial({ color: th.accent, roughness: 0.5 }),
-    wood: new THREE.MeshStandardMaterial({ map: woodFloorTex, roughness: 0.55 }),
-    bath: new THREE.MeshStandardMaterial({ map: bathTileTex, roughness: 0.35 }),
-    kitchen: new THREE.MeshStandardMaterial({ map: kitchenTileTex, roughness: 0.4 }),
-    athangudi: new THREE.MeshStandardMaterial({ map: athangudiTex, roughness: 0.45 }),
-    marble: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 }),
-    chrome: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.2, metalness: 0.85 }),
-    glass: new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide }),
-    sofa: new THREE.MeshStandardMaterial({ color: th.sofa, roughness: 0.85 }),
+    wall: new THREE.MeshStandardMaterial({ map: texStone, roughness: 0.65 }),
+    dark: new THREE.MeshStandardMaterial({ map: texDarkStone, roughness: 0.6, metalness: 0.12 }),
+    mullion: new THREE.MeshStandardMaterial({ color: 0x0b0f14, roughness: 0.35, metalness: 0.8 }),
+    accent: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5 }),
+    wood: new THREE.MeshStandardMaterial({ map: texWood, roughness: 0.55 }),
+    tile: new THREE.MeshStandardMaterial({ map: texTile, roughness: 0.4 }),
+    soil: new THREE.MeshStandardMaterial({ map: texSoil, roughness: 0.95 }),
+    lawn: new THREE.MeshStandardMaterial({ map: texGrass, roughness: 0.9 }),
+    deck: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }),
+    marble: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18, metalness: 0.05 }),
+    chrome: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.18, metalness: 0.88 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: 0xcbeafe, transparent: true, opacity: 0.3, roughness: 0.06, metalness: 0.1, side: THREE.DoubleSide }),
+    sofa: new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 }),
     bed: new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }),
-    duvet: new THREE.MeshStandardMaterial({ color: th.accent, roughness: 0.75 }),
+    duvet: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.75 }),
     rug: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.9 }),
-    lawn: new THREE.MeshStandardMaterial({ color: 0x2d6a3e, roughness: 0.92 }),
-    deck: new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85 }),
-    pool: new THREE.MeshPhysicalMaterial({ color: 0x06b6d4, emissive: 0x0891b2, emissiveIntensity: 0.45, transparent: true, opacity: 0.86, roughness: 0.08 }),
-    glow: new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, emissiveIntensity: 1.4 }),
+    pool: new THREE.MeshPhysicalMaterial({ map: texWater, color: 0x22d3ee, emissive: 0x0e7490, emissiveIntensity: 0.4, transparent: true, opacity: 0.86, roughness: 0.06 }),
+    glow: new THREE.MeshStandardMaterial({ color: 0xfffbeb, emissive: 0xfbbf24, emissiveIntensity: 1.6 }),
+    gold: new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.22 }),
     terracotta: new THREE.MeshStandardMaterial({ color: 0xb44326, roughness: 0.68 })
   };
 
-  if (arch === 'indian_heritage') {
-    document.getElementById('prop-arch-name').textContent = 'Indian Vaastu Heritage Home & Pooja Mandap';
+  if (arch === 'agricultural') {
+    document.getElementById('prop-arch-name').textContent = `Agricultural Estate · ${areaSqft} Acres`;
+    setRoomBar([['exterior','🌾 Full Estate'],['irrigation','💧 Borewell & Drip'],['barn','🏡 Farm House'],['dimensions','📏 Acreage & Bounds']]);
+    box(houseGroup, 22, 0.4, 18, mats.soil, 0, -0.2, 0, false);
+    // Tar Road Frontage
+    box(houseGroup, 22, 0.1, 2.4, mats.dark, 0, 0.05, 8.2, false);
+    // Fenced Perimeter Posts
+    for (let x = -10; x <= 10; x += 2.5) { box(houseGroup, 0.12, 1.1, 0.12, mats.wood, x, 0.55, -8.5); box(houseGroup, 0.12, 1.1, 0.12, mats.wood, x, 0.55, 6.8); }
+    // Coffee / Pepper / Orchard Plantation Rows
+    for (let rx = -8; rx <= 2; rx += 2.2) {
+      for (let rz = -6.5; rz <= 4.5; rz += 2.2) {
+        addTree(houseGroup, rx, rz, 0.85);
+      }
+    }
+    // Solar Borewell Pump House & Water Tank + Irrigation Pond
+    box(houseGroup, 2.4, 1.8, 2.2, mats.wall, 6.2, 0.9, -4.5);
+    box(houseGroup, 2.6, 0.12, 2.4, mats.mullion, 6.2, 1.88, -4.5); // Solar panel roof
+    box(houseGroup, 4.4, 0.16, 4.0, mats.pool, 6.5, 0.08, 1.5, false); // Irrigation pond
+    // Farm Caretaker Cottage
+    box(houseGroup, 4.0, 2.2, 3.6, mats.wall, 6.2, 1.1, -0.8);
+    const croof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.4, 4), mats.terracotta);
+    croof.position.set(6.2, 2.85, -0.8); croof.rotation.y = Math.PI/4; houseGroup.add(croof);
+
+    const sideFt = Math.round(Math.sqrt(areaSqft * 43560));
+    addDim(`${sideFt} ft Frontage`, 0, 1.0, 7.2);
+    addDim(`${sideFt} ft Depth`, -10.5, 1.0, -1.0);
+    addDim(`${areaSqft} Acres Total`, 0, 3.2, -1.0);
+    addDim(`Solar Borewell & Pond`, 6.4, 2.5, 0.5);
+
+    const soilLabel = p.soilType || 'Red Loamy';
+    const soilLower = soilLabel.toLowerCase();
+    const kharif = soilLower.includes('black') ? 'Cotton, Soyabean, Sugarcane' : soilLower.includes('alluvial') ? 'Paddy, Sugarcane, Banana' : 'Coffee, Pepper, Ragi, Ginger';
+    const rabi = soilLower.includes('black') ? 'Wheat, Chickpea, Jowar' : soilLower.includes('alluvial') ? 'Pulses, Mustard, Vegetables' : 'Groundnut, Sunflower, Chillies';
+    const zaid = soilLower.includes('black') ? 'Pomegranate, Sweet Lime' : soilLower.includes('alluvial') ? 'Coconut, Nutmeg, Watermelon' : 'Arecanut, Mango, Avocado';
+    landCard.innerHTML = `<h4>🌾 Agricultural Soil &amp; Crop Guide</h4>
+      <b>Dimensions:</b> ~${sideFt} × ${sideFt} ft (${areaSqft} Acres)<br>
+      <b>Soil Texture:</b> ${soilLabel}<br>
+      <b>Seasonal Crops to Grow:</b>
+      <ul>
+        <li><b>Kharif (Jun–Oct):</b> ${kharif}</li>
+        <li><b>Rabi (Nov–Mar):</b> ${rabi}</li>
+        <li><b>Zaid / Perennial:</b> ${zaid}</li>
+        <li><b>Improvement:</b> Solar drip irrigation cuts water use by 45%.</li>
+      </ul>`;
+    landCard.style.display = 'block';
+
+    currentViews = {
+      exterior:   { roof: true, cam: [18, 13, 20],  look: [0, 1.0, 0] },
+      irrigation: { roof: true, cam: [13, 6.5, 7],  look: [6.4, 0.8, 0.5] },
+      barn:       { roof: true, cam: [12, 5.5, 3],  look: [6.2, 1.2, -1.2] },
+      dimensions: { roof: true, cam: [0, 22, 14],   look: [0, 0, 0] }
+    };
+  }
+  else if (arch === 'plot') {
+    const plotW = areaSqft >= 3000 ? 50 : 40;
+    const plotD = Math.round(areaSqft / plotW);
+    document.getElementById('prop-arch-name').textContent = `Residential Plot · ${plotW}×${plotD} ft (${areaSqft} Sq.Ft.)`;
+    setRoomBar([['exterior','📐 Surveyed Plot'],['buildPreview','🏗️ Preview Villa on Plot'],['dimensions','📏 Plot Dimensions']]);
+    box(houseGroup, 16, 0.35, 14, mats.lawn, 0, -0.2, 0, false);
+    // 40ft Concrete Access Road
+    box(houseGroup, 16, 0.12, 3.2, mats.deck, 0, 0.06, 5.4, false);
+    // Stone Compound Boundary Wall + Gate Pillars
+    box(houseGroup, 10.4, 0.9, 0.25, mats.wall, 0, 0.45, -4.6);
+    box(houseGroup, 0.25, 0.9, 8.2, mats.wall, -5.1, 0.45, -0.5);
+    box(houseGroup, 0.25, 0.9, 8.2, mats.wall, 5.1, 0.45, -0.5);
+    box(houseGroup, 3.4, 0.9, 0.25, mats.wall, -3.4, 0.45, 3.5);
+    box(houseGroup, 3.4, 0.9, 0.25, mats.wall, 3.4, 0.45, 3.5);
+    box(houseGroup, 0.45, 1.9, 0.45, mats.accent, -1.5, 0.95, 3.5);
+    box(houseGroup, 0.45, 1.9, 0.45, mats.accent, 1.5, 0.95, 3.5);
+    // Corner Survey Pillars
+    [[-5.1,-4.6],[5.1,-4.6],[-5.1,3.5],[5.1,3.5]].forEach(([sx,sz]) => box(houseGroup, 0.35, 1.3, 0.35, mats.gold, sx, 0.65, sz));
+    // Optional Proposed Villa Preview on the Plot
+    box(proposedHouseOnPlotGroup, 7.6, 2.5, 5.4, mats.wall, 0, 1.25, -0.8);
+    box(proposedHouseOnPlotGroup, 8.0, 2.3, 5.8, mats.dark, 0, 3.65, -0.8);
+    addGlassFrame(proposedHouseOnPlotGroup, 5.2, 2.0, 0, 1.25, 1.92, 0, mats.glass, mats.mullion);
+    box(proposedHouseOnPlotGroup, 3.0, 0.15, 2.0, mats.pool, -2.5, 0.1, 2.3, false);
+
+    addDim(`${plotW} ft Width (East Facing)`, 0, 1.5, 3.8);
+    addDim(`${plotD} ft Depth`, 5.6, 1.5, -0.5);
+    addDim(`40 ft Concrete Road`, 0, 0.6, 5.4);
+    addDim(`Total: ${areaSqft} Sq. Ft.`, 0, 2.4, -0.8);
+
+    landCard.innerHTML = `<h4>📐 Plot Dimensions &amp; Development Guide</h4>
+      <b>Exact Size:</b> ${plotW} ft × ${plotD} ft (${areaSqft} Sq. Ft.)<br>
+      <b>How to Build &amp; Add Value:</b>
+      <ul>
+        <li><b>Optimal Setbacks:</b> Leave 5ft front &amp; 3ft side setbacks for Vaastu light &amp; ventilation.</li>
+        <li><b>Permissible FSI / FAR:</b> Build G+2 Duplex (~${Math.round(areaSqft*2.1).toLocaleString()} Sq.Ft. built-up).</li>
+        <li><b>Rainwater &amp; Solar:</b> Add a 5,000L sump &amp; 5kW rooftop solar to raise resale value by 18%.</li>
+      </ul>`;
+    landCard.style.display = 'block';
+
+    currentViews = {
+      exterior:     { roof: true, showProposed: false, cam: [14, 10, 14], look: [0, 0.6, 0] },
+      buildPreview: { roof: true, showProposed: true,  cam: [15, 10, 15], look: [0, 1.8, 0] },
+      dimensions:   { roof: true, showProposed: false, cam: [0, 19, 10],  look: [0, 0, 0] }
+    };
+  }
+  else if (arch === 'commercial') {
+    document.getElementById('prop-arch-name').textContent = 'Grade-A Corporate Glass Tower';
+    setRoomBar([['exterior','🏢 Exterior Tower'],['floorplan','✂️ Office Floorplan'],['living','💼 Workstations'],['dining','🤝 Boardroom'],['kitchen','☕ Pantry'],['bathroom','🚻 Washrooms']]);
+    box(houseGroup, 18, 0.35, 14, mats.deck, 0, -0.2, 0, false);
+    box(houseGroup, 11.4, 0.14, 9.0, mats.tile, 0, 0.07, 0, false);
+    box(houseGroup, 11.4, 2.8, 0.2, mats.dark, 0, 1.45, -4.4);
+    addGlassFrame(houseGroup, 9.0, 2.7, -5.65, 1.45, 0, Math.PI/2, mats.glass, mats.mullion);
+    addGlassFrame(houseGroup, 9.0, 2.7, 5.65, 1.45, 0, Math.PI/2, mats.glass, mats.mullion);
+    addGlassFrame(exteriorFrontWallsGroup, 11.2, 2.7, 0, 1.45, 4.45, 0, mats.glass, mats.mullion);
+
+    buildOfficeInterior(houseGroup, 0, 0, mats);
+    buildKitchen(houseGroup, 3.6, -2.5, mats, false);
+    buildBathroom(houseGroup, -3.8, -2.5, mats);
+    box(houseGroup, 4.0, 0.16, 3.0, mats.pool, 6.4, 0.08, 3.2, false);
+
+    for (let f = 1; f < 4; f++) {
+      box(exteriorRoofGroup, 11.8, 2.6, 9.2, f%2===0 ? mats.dark : mats.wall, 0, f*2.8 + 1.3, 0);
+      addGlassFrame(exteriorRoofGroup, 11.4, 1.9, 0, f*2.8 + 1.3, 4.65, 0, mats.glass, mats.mullion);
+    }
+    addDim(`42 ft Facade`, 0, 3.0, 4.6);
+    addDim(`34 ft Depth`, 5.9, 3.0, 0);
+
+    currentViews = {
+      exterior:  { roof: true,  cam: [18, 14, 20],     look: [0, 4.5, 0] },
+      floorplan: { roof: false, cam: [0, 14.5, 10],    look: [0, 0.4, 0] },
+      living:    { roof: false, cam: [-1.0, 3.2, 4.5], look: [-2.6, 0.6, 1.8] },
+      dining:    { roof: false, cam: [0.4, 3.2, 4.5],  look: [2.6, 0.7, 1.8] },
+      kitchen:   { roof: false, cam: [1.4, 3.0, 0.5],  look: [3.6, 0.9, -2.5] },
+      bathroom:  { roof: false, cam: [-1.8, 3.4, -0.4],look: [-3.8, 0.6, -2.5] }
+    };
+  }
+  else if (arch === 'indian_heritage') {
+    document.getElementById('prop-arch-name').textContent = 'Indian Vaastu Heritage & Pooja Mandap';
+    setRoomBar([['exterior','🏠 Exterior'],['floorplan','✂️ Full Interior'],['living','🛋️ Hall & Jhoola'],['kitchen','🍳 Kitchen'],['dining','🍽️ Dining'],['bedroom','🛏️ Bedroom'],['bathroom','🚿 Bathroom'],['pooja','🛕 Pooja Room'],['pool','🏊 Courtyard']]);
     box(houseGroup, 20, 0.35, 15, mats.lawn, 0, -0.2, 0, false);
-    // Traditional Front Verandah & Courtyard Pool
-    box(houseGroup, 11.6, 0.16, 10.2, mats.athangudi, -1.2, 0.08, 0, false);
+    box(houseGroup, 11.6, 0.16, 10.2, mats.wood, -1.2, 0.08, 0, false);
     box(houseGroup, 4.4, 0.16, 5.8, mats.pool, 6.8, 0.09, 0.5, false);
     box(houseGroup, 5.2, 0.12, 7.0, mats.deck, 6.8, 0.06, 0.5, false);
+    box(houseGroup, 3.2, 0.17, 3.8, mats.tile, 2.6, 0.09, -3.0, false);
+    box(houseGroup, 3.0, 0.17, 3.6, mats.tile, -5.4, 0.09, -3.0, false);
 
-    // Kitchen & Bath tile zones
-    box(houseGroup, 3.2, 0.17, 3.8, mats.kitchen, 2.6, 0.09, -3.0, false);
-    box(houseGroup, 3.0, 0.17, 3.6, mats.bath, -5.4, 0.09, -3.0, false);
-
-    // Heritage Walls + Carved Teak Verandah Pillars
     box(houseGroup, 11.6, 2.8, 0.22, mats.wall, -1.2, 1.45, -5.0);
     box(houseGroup, 0.22, 2.8, 10.2, mats.wall, -6.9, 1.45, 0);
     box(houseGroup, 0.22, 2.8, 4.0, mats.wall, 4.5, 1.45, -3.0);
-    box(exteriorFrontWallsGroup, 11.6, 2.8, 0.18, mats.wall, -1.2, 1.45, 4.8);
-    // Verandah Pillars
-    for (let px = -6.2; px <= 3.8; px += 2.5) {
-      cyl(houseGroup, 0.12, 0.16, 2.8, 12, mats.accent, px, 1.45, 5.4);
-    }
+    addGlassFrame(exteriorFrontWallsGroup, 11.4, 2.6, -1.2, 1.45, 4.8, 0, mats.glass, mats.mullion);
+    for (let px = -6.2; px <= 3.8; px += 2.5) cyl(houseGroup, 0.12, 0.16, 2.8, 12, mats.accent, px, 1.45, 5.4);
 
-    // Interior Partitions
     box(houseGroup, 0.16, 2.6, 3.6, mats.wall, -3.8, 1.35, -3.1);
-    box(houseGroup, 0.16, 2.6, 3.6, mats.wall, -0.4, 1.35, -3.1);
     box(houseGroup, 0.16, 2.6, 3.6, mats.wall, 1.1, 1.35, -3.1);
-
-    // Sacred Central Tulsi Vrindavan Planter in Courtyard
     box(houseGroup, 0.9, 0.65, 0.9, mats.terracotta, 4.4, 0.45, 2.5);
     cyl(houseGroup, 0.35, 0.2, 0.45, 12, mats.lawn, 4.4, 0.95, 2.5);
 
-    // Furnished Rooms + Dedicated Temple / Pooja Room
-    buildLivingFurniture(houseGroup, -4.6, 2.0, mats);
-    buildDiningFurniture(houseGroup, -0.5, 2.0, mats);
-    buildKitchenFurniture(houseGroup, 2.7, -3.0, mats);
-    buildBedroomFurniture(houseGroup, -2.1, -3.2, mats);
-    buildBathroomFurniture(houseGroup, -5.4, -3.0, mats);
-    buildPoojaTempleRoom(houseGroup, 2.6, 2.2, mats); // Dedicated North-East Pooja Temple Room!
+    buildHeritageLiving(houseGroup, -4.6, 2.0, mats);
+    buildDining(houseGroup, -0.5, 2.0, mats, false);
+    buildKitchen(houseGroup, 2.7, -3.0, mats, false);
+    buildBedroom(houseGroup, -2.1, -3.2, mats, true);
+    buildBathroom(houseGroup, -5.4, -3.0, mats);
+    buildPoojaRoom(houseGroup, 2.6, 2.2, mats);
 
-    // Terracotta Mangalore-Tiled Sloped Roof
-    const heritageRoof = new THREE.Mesh(new THREE.ConeGeometry(9.2, 2.8, 4), mats.terracotta);
-    heritageRoof.position.set(-1.2, 4.25, 0);
-    heritageRoof.rotation.y = Math.PI / 4;
-    heritageRoof.castShadow = true;
-    exteriorRoofGroup.add(heritageRoof);
+    const hroof = new THREE.Mesh(new THREE.ConeGeometry(9.2, 2.8, 4), mats.terracotta);
+    hroof.position.set(-1.2, 4.25, 0); hroof.rotation.y = Math.PI/4; hroof.castShadow = true;
+    exteriorRoofGroup.add(hroof);
     addTree(houseGroup, -8.2, 4.5, 1.2);
-    addTree(houseGroup, -8.2, -4.5, 1.0);
+
+    addDim(`40 ft Frontage`, -1.2, 3.0, 5.4);
+    addDim(`Pooja Mandap (10×10 ft)`, 2.6, 2.8, 2.2);
+    addDim(`Living + Jhoola (16×14 ft)`, -4.6, 2.6, 2.0);
 
     currentViews = {
       exterior:  { roof: true,  cam: [17, 11, 18],      look: [0, 1.8, 0] },
@@ -502,217 +765,201 @@ function buildDistinctPropertyModel(p) {
       pool:      { roof: true,  cam: [12.5, 5.0, 7.0],  look: [6.8, 0.3, 0.5] }
     };
   }
-  else if (arch === 'courtyard_villa') {
-    document.getElementById('prop-arch-name').textContent = 'L-Shaped Courtyard Pool Villa';
-    box(houseGroup, 20, 0.35, 14, mats.lawn, 0, -0.2, 0, false);
-    box(houseGroup, 5.6, 0.14, 9.6, mats.deck, 6.2, 0.07, 0.2, false);
-    box(houseGroup, 4.2, 0.18, 6.4, mats.pool, 6.2, 0.09, 0.4, false);
-    [4.7, 7.6].forEach(lx => box(houseGroup, 0.7, 0.14, 1.8, mats.wood, lx, 0.22, -3.5));
-
-    box(houseGroup, 10.2, 0.14, 9.2, mats.wood, -1.6, 0.07, 0, false);
-    box(houseGroup, 3.0, 0.15, 4.2, mats.kitchen, 1.8, 0.075, -2.3, false);
-    box(houseGroup, 3.2, 0.15, 3.6, mats.bath, -5.0, 0.075, -2.6, false);
-
-    box(houseGroup, 10.2, 2.7, 0.2, mats.wall, -1.6, 1.4, -4.5);
-    box(houseGroup, 0.2, 2.7, 9.2, mats.wall, -6.6, 1.4, 0);
-    box(houseGroup, 0.06, 2.5, 4.2, mats.glass, 3.4, 1.35, 0.2, false);
-    box(exteriorFrontWallsGroup, 10.2, 2.7, 0.18, mats.wall, -1.6, 1.4, 4.5);
-    box(houseGroup, 3.2, 2.6, 0.16, mats.wall, -5.0, 1.35, -0.8);
-    box(houseGroup, 0.16, 2.6, 3.6, mats.wall, -3.4, 1.35, -2.6);
-    box(houseGroup, 0.16, 2.6, 3.8, mats.wall, 0.2, 1.35, -2.5);
-
-    buildLivingFurniture(houseGroup, -4.4, 2.0, mats);
-    buildDiningFurniture(houseGroup, -1.0, 2.1, mats);
-    buildKitchenFurniture(houseGroup, 1.8, -2.6, mats);
-    buildBedroomFurniture(houseGroup, -1.6, -3.1, mats);
-    buildBathroomFurniture(houseGroup, -5.0, -2.6, mats);
-    buildPoojaTempleRoom(houseGroup, 2.0, 2.2, mats);
-
-    box(exteriorRoofGroup, 10.6, 0.3, 9.6, mats.dark, -1.6, 2.9, 0);
-    box(exteriorRoofGroup, 6.4, 2.3, 6.0, mats.wall, -3.0, 4.15, -1.0);
-    box(exteriorRoofGroup, 1.6, 2.32, 6.04, mats.accent, -0.4, 4.15, -1.0);
-    box(exteriorRoofGroup, 10.8, 0.32, 9.8, mats.dark, -1.6, 5.4, 0);
-    addTree(houseGroup, -8.0, 4.5, 1.15);
-
-    currentViews = {
-      exterior:  { roof: true,  cam: [16, 11.5, 18],   look: [0, 1.8, 0] },
-      floorplan: { roof: false, cam: [-1.5, 14.5, 10], look: [-1.5, 0.4, -0.5] },
-      living:    { roof: false, cam: [-1.8, 3.2, 4.2], look: [-4.4, 0.6, 1.8] },
-      kitchen:   { roof: false, cam: [-0.2, 3.0, 0.6], look: [1.8, 0.9, -2.8] },
-      dining:    { roof: false, cam: [-3.0, 3.0, 4.4], look: [-1.0, 0.7, 2.1] },
-      bedroom:   { roof: false, cam: [-0.4, 3.0, -0.3], look: [-1.6, 0.6, -3.1] },
-      bathroom:  { roof: false, cam: [-3.2, 3.4, -0.4], look: [-5.0, 0.6, -2.6] },
-      pooja:     { roof: false, cam: [0.2, 2.2, 4.2],  look: [2.0, 1.0, 1.8] },
-      pool:      { roof: true,  cam: [12.0, 4.8, 6.5], look: [6.0, 0.3, 0.4] }
-    };
-  }
   else if (arch === 'penthouse') {
-    const stories = 3 + (pid % 3);
-    document.getElementById('prop-arch-name').textContent = `${stories}-Story Sky Tower & Penthouse`;
+    const isBigBuilding = (p.categoryCode || '').toUpperCase() === 'BUILDING' || (p.title || '').toLowerCase().includes('twin') || (p.title || '').toLowerCase().includes('tower');
+    const floors = isBigBuilding ? 9 : 5;
+    document.getElementById('prop-arch-name').textContent = isBigBuilding ? `${floors}-Story Twin/Mega Building` : '6-Story Sky Penthouse Tower';
+    setRoomBar([['exterior','🏢 Tower Exterior'],['floorplan','✂️ Penthouse Floor'],['living','🛋️ Sky Lounge'],['kitchen','🍳 Bar Kitchen'],['dining','🍽️ Glass Dining'],['bedroom','🛏️ Master Suite'],['bathroom','🚿 Spa Bath'],['pooja','🛕 Pooja Room'],['pool','🏊 Sky Pool']]);
     box(houseGroup, 16, 0.35, 14, mats.deck, 0, -0.2, 0, false);
-    box(houseGroup, 11.2, 0.14, 9.2, mats.wood, 0, 0.07, 0, false);
-    box(houseGroup, 3.2, 0.15, 4.0, mats.kitchen, 3.6, 0.08, -2.4, false);
-    box(houseGroup, 3.2, 0.15, 3.6, mats.bath, -3.6, 0.08, -2.4, false);
+    box(houseGroup, 8.2, 0.14, 8.2, mats.wood, 0, 0.07, 0, false);
+    box(houseGroup, 3.0, 0.15, 3.4, mats.tile, 2.4, 0.08, -2.2, false);
+    box(houseGroup, 3.0, 0.15, 3.2, mats.tile, -2.4, 0.08, -2.2, false);
+    box(houseGroup, 8.2, 2.7, 0.2, mats.dark, 0, 1.4, -4.0);
+    addGlassFrame(houseGroup, 8.0, 2.6, -4.05, 1.4, 0, Math.PI/2, mats.glass, mats.mullion);
+    addGlassFrame(houseGroup, 8.0, 2.6, 4.05, 1.4, 0, Math.PI/2, mats.glass, mats.mullion);
+    addGlassFrame(exteriorFrontWallsGroup, 8.0, 2.6, 0, 1.4, 4.05, 0, mats.glass, mats.mullion);
 
-    box(houseGroup, 11.2, 2.8, 0.18, mats.wall, 0, 1.45, -4.5);
-    box(houseGroup, 0.12, 2.8, 9.2, mats.glass, -5.55, 1.45, 0, false);
-    box(houseGroup, 0.12, 2.8, 9.2, mats.glass, 5.55, 1.45, 0, false);
-    box(exteriorFrontWallsGroup, 11.2, 2.8, 0.12, mats.glass, 0, 1.45, 4.55, false);
+    buildModernLiving(houseGroup, -2.0, 2.0, mats);
+    buildDining(houseGroup, 2.0, 2.0, mats, true);
+    buildKitchen(houseGroup, 2.4, -2.3, mats, false);
+    buildBedroom(houseGroup, 0.0, -2.6, mats, false);
+    buildBathroom(houseGroup, -2.5, -2.2, mats);
+    buildPoojaRoom(houseGroup, 2.6, 0.0, mats);
 
-    buildLivingFurniture(houseGroup, -3.2, 2.0, mats);
-    buildDiningFurniture(houseGroup, 0.2, 2.0, mats);
-    buildKitchenFurniture(houseGroup, 3.6, -2.6, mats);
-    buildBedroomFurniture(houseGroup, 0, -3.0, mats);
-    buildBathroomFurniture(houseGroup, -3.6, -2.6, mats);
-    buildPoojaTempleRoom(houseGroup, 3.8, 2.2, mats);
-
-    for (let f = 1; f < stories; f++) {
-      const fy = f * 2.8;
-      box(exteriorRoofGroup, 11.4, 0.24, 9.4, mats.dark, 0, fy + 0.12, 0);
-      box(exteriorRoofGroup, 10.8, 2.5, 8.8, f % 2 === 0 ? mats.wall : mats.dark, 0, fy + 1.5, 0);
-      box(exteriorRoofGroup, 11.8, 0.16, 1.6, mats.accent, 0, fy + 0.2, 5.0);
+    for (let f = 1; f < floors; f++) {
+      const fy = f * 2.7;
+      box(exteriorRoofGroup, 8.4, 2.5, 8.4, f%2===0?mats.wall:mats.dark, 0, fy + 1.35, 0);
+      addGlassFrame(exteriorRoofGroup, 8.0, 1.9, 0, fy + 1.35, 4.25, 0, mats.glass, mats.mullion);
+      box(exteriorRoofGroup, 9.4, 0.14, 1.5, mats.accent, 0, fy + 0.15, (f%2===0?4.6:-4.6));
     }
-    const topY = stories * 2.8;
-    box(exteriorRoofGroup, 11.4, 0.28, 9.6, mats.dark, 0, topY + 0.14, 0);
-    box(exteriorRoofGroup, 5.0, 0.22, 3.6, mats.pool, 2.0, topY + 0.34, 1.5, false);
+    const topY = floors * 2.7;
+    box(exteriorRoofGroup, 8.8, 0.3, 8.8, mats.dark, 0, topY + 0.2, 0);
+    box(exteriorRoofGroup, 4.8, 0.2, 3.6, mats.pool, 0, topY + 0.4, 1.4, false);
+
+    addDim(`Tower (${floors} Floors)`, 0, topY + 1.0, 0);
+    addDim(`Rooftop Sky Deck`, 0, topY + 0.6, 1.4);
 
     currentViews = {
-      exterior:  { roof: true,  cam: [16, 9 + stories * 1.8, 19], look: [0, stories * 1.1, 0] },
-      floorplan: { roof: false, cam: [0, 14.5, 10.5], look: [0, 0.4, 0] },
-      living:    { roof: false, cam: [-0.8, 3.2, 4.4], look: [-3.2, 0.6, 2.0] },
-      kitchen:   { roof: false, cam: [1.5, 3.0, 0.8], look: [3.6, 0.9, -2.6] },
-      dining:    { roof: false, cam: [-1.8, 3.0, 4.4], look: [0.2, 0.7, 2.0] },
-      bedroom:   { roof: false, cam: [0, 3.2, 0.4], look: [0, 0.6, -3.0] },
-      bathroom:  { roof: false, cam: [-1.5, 3.4, -0.4], look: [-3.6, 0.6, -2.6] },
-      pooja:     { roof: false, cam: [1.8, 2.2, 4.2], look: [3.8, 1.0, 1.8] },
-      pool:      { roof: true,  cam: [9, topY + 4.5, 8], look: [2.0, topY + 0.3, 1.5] }
+      exterior:  { roof: true,  cam: [18, 12 + floors, 22], look: [0, floors * 1.1, 0] },
+      floorplan: { roof: false, cam: [0, 13.5, 8.5],   look: [0, 0.4, 0] },
+      living:    { roof: false, cam: [0.2, 3.0, 4.0],  look: [-2.0, 0.6, 2.0] },
+      kitchen:   { roof: false, cam: [0.4, 3.0, 0.4],  look: [2.4, 0.9, -2.3] },
+      dining:    { roof: false, cam: [-0.2, 3.0, 4.0], look: [2.0, 0.7, 2.0] },
+      bedroom:   { roof: false, cam: [0, 3.0, 0.2],    look: [0, 0.6, -2.6] },
+      bathroom:  { roof: false, cam: [-0.8, 3.2, -0.4],look: [-2.5, 0.6, -2.2] },
+      pooja:     { roof: false, cam: [0.6, 2.2, 1.8],  look: [2.6, 1.0, 0.0] },
+      pool:      { roof: true,  cam: [8, topY + 4.0, 8], look: [0, topY + 0.3, 1.4] }
     };
   }
   else if (arch === 'duplex') {
-    document.getElementById('prop-arch-name').textContent = 'Pitched-Roof Duplex & Carport';
+    // TWIN-GABLE PITCHED-ROOF DUPLEX + SIDE COVERED CARPORT + BACK POOL
+    document.getElementById('prop-arch-name').textContent = 'Twin-Gable Duplex & Carport';
+    setRoomBar([['exterior','🏠 Exterior'],['floorplan','✂️ Full Interior'],['living','🛋️ Living'],['kitchen','🍳 Kitchen'],['dining','🍽️ Dining'],['bedroom','🛏️ Bedroom'],['bathroom','🚿 Bathroom'],['pooja','🛕 Pooja Room'],['pool','🏊 Back Pool']]);
     box(houseGroup, 20, 0.35, 15, mats.lawn, 0, -0.2, 0, false);
-    box(houseGroup, 4.0, 0.14, 4.8, mats.deck, 5.8, 0.07, 1.2, false);
-    box(houseGroup, 4.2, 0.16, 3.2, mats.pool, -2.0, 0.09, -6.2, false);
-    box(houseGroup, 5.0, 0.12, 4.0, mats.deck, -2.0, 0.06, -6.2, false);
+    box(houseGroup, 10.6, 0.14, 7.6, mats.wood, -1.5, 0.07, 0.2, false);
+    // Side Carport + Car Silhouette
+    box(houseGroup, 3.8, 0.14, 5.4, mats.deck, 5.8, 0.07, 0.5, false);
+    box(houseGroup, 1.8, 0.7, 3.4, mats.mullion, 5.8, 0.5, 0.6); // Parked car body
+    box(houseGroup, 1.6, 0.5, 1.8, mats.glass, 5.8, 1.05, 0.4, false);
+    // Back Garden Plunge Pool
+    box(houseGroup, 5.0, 0.14, 3.8, mats.deck, -1.5, 0.07, -5.6, false);
+    box(houseGroup, 4.2, 0.16, 3.0, mats.pool, -1.5, 0.09, -5.6, false);
 
-    box(houseGroup, 10.4, 0.14, 8.6, mats.wood, -1.4, 0.07, 0, false);
-    box(houseGroup, 3.0, 0.15, 3.8, mats.kitchen, 2.0, 0.08, -2.1, false);
-    box(houseGroup, 3.0, 0.15, 3.6, mats.bath, -4.8, 0.08, -2.1, false);
+    box(houseGroup, 10.6, 2.6, 0.2, mats.wall, -1.5, 1.35, -3.5);
+    box(houseGroup, 0.2, 2.6, 7.6, mats.wall, -6.7, 1.35, 0.2);
+    box(houseGroup, 0.2, 2.6, 7.6, mats.wall, 3.7, 1.35, 0.2);
+    addGlassFrame(exteriorFrontWallsGroup, 10.4, 2.5, -1.5, 1.35, 3.95, 0, mats.glass, mats.mullion);
 
-    box(houseGroup, 10.4, 2.7, 0.2, mats.wall, -1.4, 1.4, -4.2);
-    box(houseGroup, 0.2, 2.7, 8.6, mats.wall, -6.5, 1.4, 0);
-    box(houseGroup, 0.2, 2.7, 8.6, mats.wall, 3.7, 1.4, 0);
-    box(exteriorFrontWallsGroup, 10.4, 2.7, 0.18, mats.wall, -1.4, 1.4, 4.2);
+    buildModernLiving(houseGroup, -4.4, 1.8, mats);
+    buildDining(houseGroup, -0.8, 1.8, mats, false);
+    buildKitchen(houseGroup, 1.8, -1.8, mats, false);
+    buildBedroom(houseGroup, -1.6, -2.0, mats, false);
+    buildBathroom(houseGroup, -4.8, -1.8, mats);
+    buildPoojaRoom(houseGroup, 2.2, 2.0, mats);
 
-    buildLivingFurniture(houseGroup, -4.2, 2.1, mats);
-    buildDiningFurniture(houseGroup, -0.6, 2.1, mats);
-    buildKitchenFurniture(houseGroup, 2.0, -2.4, mats);
-    buildBedroomFurniture(houseGroup, -1.6, -2.8, mats);
-    buildBathroomFurniture(houseGroup, -4.8, -2.3, mats);
-    buildPoojaTempleRoom(houseGroup, 2.4, 2.1, mats);
+    // Twin Pitched Gable Roofs + Carport Canopy
+    const r1 = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), mats.accent);
+    r1.position.set(-4.0, 3.8, 0.2); r1.rotation.y = Math.PI/4; r1.castShadow = true; exteriorRoofGroup.add(r1);
+    const r2 = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), mats.dark);
+    r2.position.set(1.0, 3.8, 0.2); r2.rotation.y = Math.PI/4; r2.castShadow = true; exteriorRoofGroup.add(r2);
+    box(exteriorRoofGroup, 4.0, 0.2, 5.6, mats.dark, 5.8, 2.5, 0.5);
+    box(exteriorRoofGroup, 0.18, 2.4, 0.18, mats.dark, 7.6, 1.2, 3.0);
+    box(exteriorRoofGroup, 0.18, 2.4, 0.18, mats.dark, 7.6, 1.2, -2.0);
+    addTree(houseGroup, -8.0, 3.8, 1.1);
 
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(8.0, 2.8, 4), mats.accent);
-    roof.position.set(-1.4, 4.15, 0);
-    roof.rotation.y = Math.PI / 4;
-    roof.castShadow = true;
-    exteriorRoofGroup.add(roof);
-    box(exteriorRoofGroup, 4.0, 0.2, 4.8, mats.dark, 5.8, 2.5, 1.2);
-    box(exteriorRoofGroup, 0.18, 2.4, 0.18, mats.dark, 7.6, 1.2, 3.4);
-    box(exteriorRoofGroup, 0.18, 2.4, 0.18, mats.dark, 7.6, 1.2, -1.0);
-    addTree(houseGroup, -7.8, 3.5, 1.15);
+    addDim(`Carport & Driveway`, 5.8, 2.8, 0.5);
+    addDim(`Twin-Gable Duplex`, -1.5, 5.2, 0.2);
 
     currentViews = {
-      exterior:  { roof: true,  cam: [15, 10, 16],      look: [0, 1.8, 0] },
-      floorplan: { roof: false, cam: [-1.4, 14.5, 9.5], look: [-1.4, 0.4, -0.5] },
-      living:    { roof: false, cam: [-1.5, 3.2, 4.3],  look: [-4.2, 0.6, 2.1] },
-      kitchen:   { roof: false, cam: [-0.2, 3.0, 0.6],  look: [2.0, 0.9, -2.4] },
-      dining:    { roof: false, cam: [-2.6, 3.0, 4.3],  look: [-0.6, 0.7, 2.1] },
-      bedroom:   { roof: false, cam: [-0.4, 3.0, 0.2],  look: [-1.6, 0.6, -2.8] },
-      bathroom:  { roof: false, cam: [-3.0, 3.4, 0.0],  look: [-4.8, 0.6, -2.3] },
-      pooja:     { roof: false, cam: [0.6, 2.2, 4.0],   look: [2.4, 1.0, 1.8] },
-      pool:      { roof: true,  cam: [2.5, 5.5, -10.5], look: [-2.0, 0.3, -6.2] }
+      exterior:  { roof: true,  cam: [15, 10, 16],      look: [0, 1.6, 0] },
+      floorplan: { roof: false, cam: [-1.5, 13.5, 9.0], look: [-1.5, 0.4, 0] },
+      living:    { roof: false, cam: [-1.8, 3.0, 3.8],  look: [-4.4, 0.6, 1.8] },
+      kitchen:   { roof: false, cam: [-0.2, 3.0, 0.8],  look: [1.8, 0.9, -1.8] },
+      dining:    { roof: false, cam: [-2.6, 3.0, 3.8],  look: [-0.8, 0.7, 1.8] },
+      bedroom:   { roof: false, cam: [-0.4, 3.0, 0.5],  look: [-1.6, 0.6, -2.0] },
+      bathroom:  { roof: false, cam: [-3.0, 3.2, 0.4],  look: [-4.8, 0.6, -1.8] },
+      pooja:     { roof: false, cam: [0.4, 2.2, 3.8],   look: [2.2, 1.0, 1.8] },
+      pool:      { roof: true,  cam: [2.5, 5.2, -9.8],  look: [-1.5, 0.3, -5.6] }
     };
   }
   else if (arch === 'farmhouse') {
-    document.getElementById('prop-arch-name').textContent = 'Plantation Verandah Estate & Pond';
-    box(houseGroup, 21, 0.35, 16, mats.lawn, 0, -0.2, 0, false);
-    box(houseGroup, 5.2, 0.16, 4.8, mats.pool, 6.2, 0.08, 2.5, false);
-    box(houseGroup, 11.8, 0.16, 8.6, mats.wood, -1.4, 0.08, -1.0, false);
-    box(houseGroup, 3.2, 0.17, 3.8, mats.kitchen, 2.4, 0.09, -3.2, false);
-    box(houseGroup, 3.2, 0.17, 3.6, mats.bath, -5.2, 0.09, -3.2, false);
+    // SPRAWLING CROSS-SHAPED RANCH FARMHOUSE + WRAP-AROUND VERANDAH + ORCHARD POND
+    document.getElementById('prop-arch-name').textContent = 'Cross-Wing Plantation Farmhouse';
+    setRoomBar([['exterior','🏡 Ranch Exterior'],['floorplan','✂️ Full Interior'],['living','🛋️ Great Hall'],['kitchen','🍳 Country Kitchen'],['dining','🍽️ Dining'],['bedroom','🛏️ Master Wing'],['bathroom','🚿 Bath'],['pooja','🛕 Pooja Room'],['pool','🏊 Natural Pond']]);
+    box(houseGroup, 22, 0.35, 16, mats.lawn, 0, -0.2, 0, false);
+    // Wide Horizontal Wing (13.6 x 5.0) + Vertical Wing (5.4 x 9.4) = True Cross/T-Ranch!
+    box(houseGroup, 13.6, 0.16, 5.2, mats.wood, -0.6, 0.08, -1.6, false);
+    box(houseGroup, 5.4, 0.16, 4.6, mats.wood, -0.6, 0.08, 3.2, false);
+    box(houseGroup, 5.2, 0.16, 4.4, mats.pool, 5.8, 0.08, 3.2, false);
 
-    box(houseGroup, 11.8, 2.6, 0.2, mats.wall, -1.4, 1.38, -5.2);
-    box(houseGroup, 0.2, 2.6, 8.6, mats.wall, -7.2, 1.38, -1.0);
-    box(houseGroup, 0.2, 2.6, 8.6, mats.wall, 4.4, 1.38, -1.0);
-    box(exteriorFrontWallsGroup, 11.8, 2.6, 0.16, mats.glass, -1.4, 1.38, 3.2, false);
-    for (let px = -6.5; px <= 3.5; px += 2.5) box(houseGroup, 0.18, 2.6, 0.18, mats.accent, px, 1.38, 4.0);
+    box(houseGroup, 13.6, 2.6, 0.2, mats.wall, -0.6, 1.38, -4.1);
+    box(houseGroup, 0.2, 2.6, 5.2, mats.wall, -7.3, 1.38, -1.6);
+    box(houseGroup, 0.2, 2.6, 5.2, mats.wall, 6.1, 1.38, -1.6);
+    addGlassFrame(exteriorFrontWallsGroup, 13.4, 2.5, -0.6, 1.38, 0.9, 0, mats.glass, mats.mullion);
+    for (let px = -6.8; px <= 5.6; px += 2.4) cyl(houseGroup, 0.12, 0.15, 2.6, 10, mats.accent, px, 1.38, 1.4);
 
-    buildLivingFurniture(houseGroup, -4.6, 1.2, mats);
-    buildDiningFurniture(houseGroup, -0.8, 1.2, mats);
-    buildKitchenFurniture(houseGroup, 2.4, -3.3, mats);
-    buildBedroomFurniture(houseGroup, -1.5, -3.6, mats);
-    buildBathroomFurniture(houseGroup, -5.2, -3.2, mats);
-    buildPoojaTempleRoom(houseGroup, 2.6, 1.4, mats);
+    buildHeritageLiving(houseGroup, -0.6, 3.0, mats);
+    buildDining(houseGroup, -4.6, -1.6, mats, false);
+    buildKitchen(houseGroup, 3.4, -1.8, mats, true);
+    buildBedroom(houseGroup, -0.6, -2.0, mats, true);
+    buildBathroom(houseGroup, -5.0, -2.2, mats);
+    buildPoojaRoom(houseGroup, 3.6, 0.2, mats);
 
-    const farmRoof = new THREE.Mesh(new THREE.ConeGeometry(9.0, 2.6, 4), mats.accent);
-    farmRoof.position.set(-1.4, 4.0, -0.8);
-    farmRoof.rotation.y = Math.PI / 4;
-    farmRoof.castShadow = true;
-    exteriorRoofGroup.add(farmRoof);
-    [[-8.5, -4], [-8.5, 2], [7.5, -4]].forEach(([tx, tz]) => addTree(houseGroup, tx, tz, 1.2));
+    const f1 = new THREE.Mesh(new THREE.ConeGeometry(8.2, 2.2, 4), mats.terracotta);
+    f1.position.set(-0.6, 3.7, -1.6); f1.rotation.y = Math.PI/4; f1.scale.set(1.4, 1.0, 0.7); exteriorRoofGroup.add(f1);
+    [[-8.5,-4],[-8.5,3],[8.0,-4]].forEach(([tx,tz]) => addTree(houseGroup, tx, tz, 1.2));
+
+    addDim(`45 ft Ranch Verandah`, -0.6, 3.0, 1.5);
+    addDim(`Orchard Pond`, 5.8, 1.2, 3.2);
 
     currentViews = {
-      exterior:  { roof: true,  cam: [16, 10, 17],      look: [0, 1.6, 0] },
-      floorplan: { roof: false, cam: [-1.4, 14.5, 9.5], look: [-1.4, 0.4, -1.0] },
-      living:    { roof: false, cam: [-2.0, 3.2, 3.6],  look: [-4.6, 0.6, 1.2] },
-      kitchen:   { roof: false, cam: [0.2, 3.0, 0.0],   look: [2.4, 0.9, -3.3] },
-      dining:    { roof: false, cam: [-2.6, 3.0, 3.6],  look: [-0.8, 0.7, 1.2] },
-      bedroom:   { roof: false, cam: [-0.2, 3.0, -0.5], look: [-1.5, 0.6, -3.6] },
-      bathroom:  { roof: false, cam: [-3.2, 3.4, -1.0], look: [-5.2, 0.6, -3.2] },
-      pooja:     { roof: false, cam: [0.6, 2.2, 3.4],   look: [2.6, 1.0, 1.0] },
-      pool:      { roof: true,  cam: [12.0, 4.8, 7.5],  look: [6.2, 0.3, 2.5] }
+      exterior:  { roof: true,  cam: [17, 10, 17],      look: [0, 1.5, 0] },
+      floorplan: { roof: false, cam: [-0.6, 15, 10],    look: [-0.6, 0.4, -0.5] },
+      living:    { roof: false, cam: [1.5, 3.0, 5.2],   look: [-0.6, 0.6, 3.0] },
+      kitchen:   { roof: false, cam: [1.4, 3.0, 0.8],   look: [3.4, 0.9, -1.8] },
+      dining:    { roof: false, cam: [-2.4, 3.0, 1.0],  look: [-4.6, 0.7, -1.6] },
+      bedroom:   { roof: false, cam: [1.2, 3.0, 0.8],   look: [-0.6, 0.6, -2.0] },
+      bathroom:  { roof: false, cam: [-3.0, 3.2, 0.2],  look: [-5.0, 0.6, -2.2] },
+      pooja:     { roof: false, cam: [1.6, 2.2, 2.2],   look: [3.6, 1.0, 0.2] },
+      pool:      { roof: true,  cam: [11.5, 4.8, 7.5],  look: [5.8, 0.3, 3.2] }
     };
   }
   else {
-    document.getElementById('prop-arch-name').textContent = 'Corporate Glass Tech Park & Executive Suite';
-    box(houseGroup, 18, 0.35, 14, mats.deck, 0, -0.2, 0, false);
-    box(houseGroup, 11.4, 0.14, 9.0, mats.kitchen, 0, 0.07, 0, false);
-    box(houseGroup, 11.4, 2.8, 0.2, mats.dark, 0, 1.45, -4.4);
-    box(houseGroup, 0.12, 2.8, 9.0, mats.glass, -5.65, 1.45, 0, false);
-    box(houseGroup, 0.12, 2.8, 9.0, mats.glass, 5.65, 1.45, 0, false);
-    box(exteriorFrontWallsGroup, 11.4, 2.8, 0.12, mats.glass, 0, 1.45, 4.45, false);
+    // TRUE L-SHAPED CONTEMPORARY COURTYARD POOL VILLA
+    document.getElementById('prop-arch-name').textContent = 'L-Shaped Courtyard Pool Villa';
+    setRoomBar([['exterior','🏠 L-Villa Exterior'],['floorplan','✂️ Full Interior'],['living','🛋️ Living Wing'],['kitchen','🍳 Kitchen'],['dining','🍽️ Dining'],['bedroom','🛏️ Master Wing'],['bathroom','🚿 Bathroom'],['pooja','🛕 Pooja Room'],['pool','🏊 Courtyard Pool']]);
 
-    buildLivingFurniture(houseGroup, -3.4, 2.0, mats);
-    buildDiningFurniture(houseGroup, 0.0, 2.0, mats);
-    buildKitchenFurniture(houseGroup, 3.4, -2.5, mats);
-    buildBedroomFurniture(houseGroup, -0.2, -2.8, mats);
-    buildBathroomFurniture(houseGroup, -3.8, -2.5, mats);
-    buildPoojaTempleRoom(houseGroup, 3.8, 2.0, mats);
-    box(houseGroup, 4.0, 0.16, 3.0, mats.pool, 6.4, 0.08, 3.2, false);
+    box(houseGroup, 20, 0.35, 14, mats.lawn, 0, -0.2, 0, false);
+    // L-Shape Floor: Left North-South Wing (5.8 x 9.6) + Back East-West Wing (6.6 x 4.6)
+    box(houseGroup, 5.8, 0.14, 9.6, mats.wood, -4.0, 0.07, 0, false);
+    box(houseGroup, 6.6, 0.14, 4.6, mats.tile, 2.2, 0.07, -2.5, false);
+    // Sunken Courtyard Pool tucked inside the L-nook (Front-Right: x=+2.4, z=+2.0)
+    box(houseGroup, 6.4, 0.14, 4.8, mats.deck, 2.4, 0.07, 2.4, false);
+    box(houseGroup, 5.0, 0.18, 3.6, mats.pool, 2.4, 0.09, 2.4, false);
 
-    for (let f = 1; f < 4; f++) {
-      box(exteriorRoofGroup, 11.8, 2.6, 9.2, f % 2 === 0 ? mats.dark : mats.wall, 0, f * 2.8 + 1.3, 0);
-      box(exteriorRoofGroup, 11.9, 1.8, 9.3, mats.glass, 0, f * 2.8 + 1.3, 0, false);
-    }
+    // L-Shaped Exterior Walls
+    box(houseGroup, 12.6, 2.7, 0.2, mats.wall, -0.7, 1.4, -4.7);
+    box(houseGroup, 0.2, 2.7, 9.6, mats.wall, -6.8, 1.4, 0);
+    box(houseGroup, 0.2, 2.7, 4.6, mats.wall, 5.4, 1.4, -2.5);
+    addGlassFrame(houseGroup, 4.8, 2.6, -1.1, 1.35, 2.3, Math.PI/2, mats.glass, mats.mullion);
+    addGlassFrame(exteriorFrontWallsGroup, 5.6, 2.6, -4.0, 1.4, 4.75, 0, mats.glass, mats.mullion);
+    addGlassFrame(exteriorFrontWallsGroup, 6.4, 2.6, 2.2, 1.4, -0.25, 0, mats.glass, mats.mullion);
+
+    buildModernLiving(houseGroup, -4.0, 2.4, mats);
+    buildDining(houseGroup, -4.0, -0.8, mats, false);
+    buildBathroom(houseGroup, -4.2, -3.2, mats);
+    buildBedroom(houseGroup, 0.6, -2.6, mats, false);
+    buildKitchen(houseGroup, 3.6, -2.6, mats, true);
+    buildPoojaRoom(houseGroup, -1.4, 2.2, mats);
+
+    // L-Shaped 2nd Floor + Cantilevered Roof
+    box(exteriorRoofGroup, 6.2, 0.28, 10.0, mats.dark, -4.0, 2.9, 0);
+    box(exteriorRoofGroup, 6.8, 0.28, 5.0, mats.dark, 2.2, 2.9, -2.5);
+    box(exteriorRoofGroup, 5.8, 2.3, 5.2, mats.wall, -3.8, 4.15, -2.0);
+    box(exteriorRoofGroup, 1.8, 2.32, 5.24, mats.accent, -1.8, 4.15, -2.0);
+    box(exteriorRoofGroup, 6.4, 0.3, 5.8, mats.dark, -3.6, 5.4, -2.0);
+    addTree(houseGroup, -8.2, 4.2, 1.15);
+
+    addDim(`L-Wing Living (18×14 ft)`, -4.0, 2.5, 2.4);
+    addDim(`Kitchen Wing (14×12 ft)`, 3.6, 2.5, -2.6);
+    addDim(`Courtyard Pool (18×12 ft)`, 2.4, 1.5, 2.4);
 
     currentViews = {
-      exterior:  { roof: true,  cam: [18, 14, 20],      look: [0, 4.5, 0] },
-      floorplan: { roof: false, cam: [0, 14.5, 10],     look: [0, 0.4, 0] },
-      living:    { roof: false, cam: [-0.8, 3.2, 4.2],  look: [-3.4, 0.6, 2.0] },
-      kitchen:   { roof: false, cam: [1.2, 3.0, 0.8],   look: [3.4, 0.9, -2.5] },
-      dining:    { roof: false, cam: [-2.0, 3.0, 4.2],  look: [0.0, 0.7, 2.0] },
-      bedroom:   { roof: false, cam: [0.2, 3.0, 0.2],   look: [-0.2, 0.6, -2.8] },
-      bathroom:  { roof: false, cam: [-1.8, 3.4, -0.4], look: [-3.8, 0.6, -2.5] },
-      pooja:     { roof: false, cam: [1.8, 2.2, 4.0],   look: [3.8, 1.0, 1.6] },
-      pool:      { roof: true,  cam: [11, 4.5, 7.5],    look: [6.4, 0.3, 3.2] }
+      exterior:  { roof: true,  cam: [16, 11.5, 18],   look: [-0.5, 1.8, 0] },
+      floorplan: { roof: false, cam: [-0.5, 14.5, 10], look: [-0.5, 0.4, -0.5] },
+      living:    { roof: false, cam: [-1.4, 3.2, 4.5], look: [-4.0, 0.6, 2.4] },
+      kitchen:   { roof: false, cam: [1.6, 3.0, 0.4],  look: [3.6, 0.9, -2.6] },
+      dining:    { roof: false, cam: [-1.8, 3.0, 1.5], look: [-4.0, 0.7, -0.8] },
+      bedroom:   { roof: false, cam: [0.6, 3.0, 0.4],  look: [0.6, 0.6, -2.6] },
+      bathroom:  { roof: false, cam: [-2.2, 3.4, -1.2],look: [-4.2, 0.6, -3.2] },
+      pooja:     { roof: false, cam: [0.4, 2.2, 4.0],  look: [-1.4, 1.0, 2.0] },
+      pool:      { roof: true,  cam: [8.5, 4.8, 7.5],  look: [2.4, 0.3, 2.4] }
     };
   }
 
-  [[-4.0, 2.2, 2.0], [1.0, 2.2, -2.0], [-2.0, 2.2, -2.5], [-4.5, 2.2, -2.5]].forEach(([lx, ly, lz]) => {
-    const pl = new THREE.PointLight(0xfef08a, 1.0, 9);
-    pl.position.set(lx, ly, lz);
-    scene.add(pl);
-    interiorLights.push(pl);
+  [[-4.0, 2.2, 2.0], [1.0, 2.2, -2.0], [-2.0, 2.2, -2.5]].forEach(([lx, ly, lz]) => {
+    const pl = new THREE.PointLight(0xfef08a, 1.0, 10);
+    pl.position.set(lx, ly, lz); scene.add(pl); interiorLights.push(pl);
   });
 
   scene.add(houseGroup);
@@ -724,50 +971,50 @@ let targetCam = new THREE.Vector3(16, 11.5, 18);
 let targetLook = new THREE.Vector3(0, 1.8, 0);
 let transitioning = false;
 
-window.focusRoom = function(room, btn) {
+window._focusRoom = function(room, btn) {
   glbViewer.classList.remove('active');
   document.getElementById('btnGlb').classList.remove('active');
   document.querySelectorAll('#roomButtons .dh-pill').forEach(p => p.classList.remove('active'));
   if (btn) btn.classList.add('active');
-
   const cfg = currentViews[room] || currentViews.exterior;
   if (exteriorRoofGroup) exteriorRoofGroup.visible = cfg.roof;
   if (exteriorFrontWallsGroup) exteriorFrontWallsGroup.visible = cfg.roof;
-
+  if (proposedHouseOnPlotGroup && cfg.showProposed !== undefined) proposedHouseOnPlotGroup.visible = cfg.showProposed;
   targetCam.set(...cfg.cam);
   targetLook.set(...cfg.look);
   transitioning = true;
 };
 
-window.toggleGlbMode = function(btn) {
-  btn.classList.toggle('active');
-  glbViewer.classList.toggle('active', btn.classList.contains('active'));
+window._toggleDims = function(btn) {
+  showDims = !showDims;
+  btn.classList.toggle('active', showDims);
+  dimHud.style.opacity = showDims ? '1' : '0';
 };
 
-window.toggleRotate = function(btn) {
+window._toggleRotate = function(btn) {
   controls.autoRotate = !controls.autoRotate;
   btn.classList.toggle('active', controls.autoRotate);
 };
 
-window.setLighting = function(mode, btn) {
+window._setLighting = function(mode, btn) {
   btn.parentElement.querySelectorAll('.dh-pill').forEach(p => p.classList.remove('active'));
   btn.classList.add('active');
   if (mode === 'day') {
-    scene.background.setHex(0xdbeafe); scene.fog.color.setHex(0xdbeafe);
-    dirLight.color.setHex(0xfffbeb); dirLight.intensity = 1.35; ambientLight.intensity = 0.72;
+    scene.background.setHex(0xcce4fa); scene.fog.color.setHex(0xcce4fa);
+    dirLight.color.setHex(0xfffbeb); dirLight.intensity = 1.75; ambientLight.intensity = 0.55;
     interiorLights.forEach(l => l.intensity = 1.0);
   } else if (mode === 'sunset') {
-    scene.background.setHex(0xfed7aa); scene.fog.color.setHex(0xfed7aa);
-    dirLight.color.setHex(0xf97316); dirLight.intensity = 1.5; ambientLight.intensity = 0.55;
-    interiorLights.forEach(l => l.intensity = 1.8);
+    scene.background.setHex(0xfdba74); scene.fog.color.setHex(0xfdba74);
+    dirLight.color.setHex(0xf97316); dirLight.intensity = 1.9; ambientLight.intensity = 0.45;
+    interiorLights.forEach(l => l.intensity = 1.9);
   } else {
-    scene.background.setHex(0x0f172a); scene.fog.color.setHex(0x0f172a);
-    dirLight.color.setHex(0x60a5fa); dirLight.intensity = 0.45; ambientLight.intensity = 0.28;
-    interiorLights.forEach(l => l.intensity = 2.6);
+    scene.background.setHex(0x05080f); scene.fog.color.setHex(0x05080f);
+    dirLight.color.setHex(0x60a5fa); dirLight.intensity = 0.5; ambientLight.intensity = 0.2;
+    interiorLights.forEach(l => l.intensity = 3.2);
   }
 };
 
-async function initProperty3D() {
+async function init() {
   const propId = new URLSearchParams(window.location.search).get('id') || '101';
   try {
     const res = await fetch('/api/properties/details?id=' + encodeURIComponent(propId));
@@ -778,16 +1025,14 @@ async function initProperty3D() {
       document.getElementById('prop-location').textContent = '📍 ' + (p.locality || p.city || 'Mysuru') + ', ' + (p.state || 'Karnataka');
       document.getElementById('prop-price').textContent = '₹' + Number(p.price || 0).toLocaleString('en-IN') + (p.purpose === 'RENT' ? ' / mo' : '');
       glbViewer.setAttribute('src', p.model3dUrl || '/models/modern_home.glb');
-      buildDistinctPropertyModel(p);
+      buildProperty3D(p);
       return;
     }
-  } catch (err) {
-    console.warn('Using fallback property model:', err);
-  }
-  buildDistinctPropertyModel({ propertyId: Number(propId) || 101, categoryCode: 'RESIDENTIAL', title: 'Luxury Villa' });
+  } catch (e) { console.warn(e); }
+  buildProperty3D({ propertyId: Number(propId) || 101, categoryCode: 'RESIDENTIAL', title: 'Luxury Villa', propertyArea: 3400 });
 }
 
-initProperty3D();
+init();
 
 window.addEventListener('resize', () => {
   camera.aspect = container.clientWidth / container.clientHeight;
@@ -795,12 +1040,26 @@ window.addEventListener('resize', () => {
   renderer.setSize(container.clientWidth, container.clientHeight);
 });
 
+const tmpV = new THREE.Vector3();
+let tClock = 0;
 function animate() {
   requestAnimationFrame(animate);
+  tClock += 0.008;
+  texWater.offset.x = Math.sin(tClock * 0.5) * 0.03;
+  texWater.offset.y = Math.cos(tClock * 0.4) * 0.03;
+
   if (transitioning) {
     camera.position.lerp(targetCam, 0.08);
     controls.target.lerp(targetLook, 0.08);
     if (camera.position.distanceTo(targetCam) < 0.08) transitioning = false;
+  }
+  if (showDims) {
+    const w = container.clientWidth, h = container.clientHeight;
+    dimAnchors.forEach(d => {
+      tmpV.copy(d.pos).project(camera);
+      if (tmpV.z > 1) d.el.style.display = 'none';
+      else { d.el.style.display = 'block'; d.el.style.left = ((tmpV.x*0.5+0.5)*w)+'px'; d.el.style.top = ((-tmpV.y*0.5+0.5)*h)+'px'; }
+    });
   }
   controls.update();
   renderer.render(scene, camera);

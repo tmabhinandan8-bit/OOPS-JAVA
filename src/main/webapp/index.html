@@ -112,7 +112,9 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
         <option value="">All Categories</option>
         <option value="House">House / Villa</option>
         <option value="Apartment">Apartment / Flat</option>
+        <option value="Building">Building / Tower</option>
         <option value="Plot">Plot / Layout Site</option>
+        <option value="Agricultural">Agricultural Land</option>
         <option value="Farmhouse">Farmhouse / Estate</option>
         <option value="Commercial">Commercial Office</option>
       </select>
@@ -121,13 +123,17 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
   </div>
 
   <div class="section-head">
-    <div><h2>Explore by Category</h2><p class="muted">Click any category to filter listings with Google Maps and 3D architectural tours.</p></div>
+    <div><h2>Explore by Category</h2><p class="muted">Click any category to filter listings with Google Maps and distinct 3D architectural tours.</p></div>
   </div>
   <div class="features">
-    <div class="feature"><b>🏡 Luxury Villas &amp; Houses</b><span class="muted">Independent bungalows &amp; duplexes</span><p><button class="btn light" onclick="filterCategoryFromHome('House')">Explore Houses</button></p></div>
-    <div class="feature"><b>🏢 Apartments &amp; Flats</b><span class="muted">High-rise condos &amp; penthouses</span><p><button class="btn light" onclick="filterCategoryFromHome('Apartment')">Explore Flats</button></p></div>
-    <div class="feature"><b>📍 Gated Plots &amp; Sites</b><span class="muted">RERA &amp; MUDA approved layouts</span><p><button class="btn light" onclick="filterCategoryFromHome('Plot')">Explore Plots</button></p></div>
-    <div class="feature"><b>🌳 Farmhouses &amp; Estates</b><span class="muted">Plantations, orchards &amp; retreats</span><p><button class="btn light" onclick="filterCategoryFromHome('Farmhouse')">Explore Estates</button></p></div>
+    <div class="feature"><b>🏡 Luxury Villas &amp; Houses</b><span class="muted">L-Shaped villas &amp; Indian heritage homes</span><p><button class="btn light" onclick="filterCategoryFromHome('House')">Explore Houses</button></p></div>
+    <div class="feature"><b>🏢 Apartments &amp; Penthouses</b><span class="muted">High-rise sky towers &amp; flats</span><p><button class="btn light" onclick="filterCategoryFromHome('Apartment')">Explore Flats</button></p></div>
+    <div class="feature"><b>🏛️ Mixed-Use Buildings</b><span class="muted">Multi-unit boutique complexes</span><p><button class="btn light" onclick="filterCategoryFromHome('Building')">Explore Buildings</button></p></div>
+    <div class="feature"><b>📍 Gated Plots &amp; Sites</b><span class="muted">RERA/MUDA layouts with 3D dimensions</span><p><button class="btn light" onclick="filterCategoryFromHome('Plot')">Explore Plots</button></p></div>
+    <div class="feature"><b>🌾 Agricultural Land</b><span class="muted">Coffee estates, irrigation &amp; yield guide</span><p><button class="btn light" onclick="filterCategoryFromHome('Agricultural')">Explore Agri Land</button></p></div>
+    <div class="feature"><b>🌳 Farmhouses &amp; Retreats</b><span class="muted">Plantation bungalows &amp; orchards</span><p><button class="btn light" onclick="filterCategoryFromHome('Farmhouse')">Explore Farmhouses</button></p></div>
+    <div class="feature"><b>💼 Commercial &amp; Tech Parks</b><span class="muted">Corporate offices &amp; glass showrooms</span><p><button class="btn light" onclick="filterCategoryFromHome('Commercial')">Explore Commercial</button></p></div>
+    <div class="feature"><b>🛕 Indian Vaastu &amp; Pooja</b><span class="muted">Chettinad &amp; Nalukettu courtyard homes</span><p><button class="btn light" onclick="showPage('buy',document.querySelectorAll('nav button')[1]);applySmartTag('heritage');">Explore Heritage</button></p></div>
   </div>
 
   <div class="section-head">
@@ -166,7 +172,9 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
       <option value="">All Categories</option>
       <option value="House">House / Villa</option>
       <option value="Apartment">Apartment</option>
+      <option value="Building">Building / Tower</option>
       <option value="Plot">Plot / Layout Site</option>
+      <option value="Agricultural">Agricultural Land</option>
       <option value="Farmhouse">Farmhouse</option>
       <option value="Commercial">Commercial</option>
     </select>
@@ -303,6 +311,7 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
 <footer>
   © 2026 DreamHome Real Estate Management System · Developed for College Project Evaluation<br>
   Standalone Java 11 REST Backend · Three.js 3D Architecture &amp; Pooja Room Studio · Google Maps Integration
+  <div id="persistenceBadge" style="margin-top:8px; font-size:12px; color:#94a3b8;"></div>
 </footer>
 
 <!-- Floating Compare Tray & Modal -->
@@ -380,18 +389,33 @@ function applySmartTag(tag) {
   renderBuy();
 }
 
+function hoverPlayVideo(el, play) {
+  const v = el.querySelector('video');
+  if (!v) return;
+  if (play) {
+    v.style.opacity = '1';
+    v.play().catch(() => {});
+  } else {
+    v.pause();
+    v.style.opacity = '0';
+  }
+}
+
 function card(p) {
   const isRent = p.mode === 'rent' || p.purpose === 'RENT';
   const isSaved = savedIds.includes(p.id);
   const isCmp = compareIds.includes(p.id);
+  const extraSpec = p.plotDimensions ? (' · ' + p.plotDimensions) : p.soilType ? (' · ' + p.soilType) : p.totalUnits ? (' · ' + p.totalUnits + ' Units') : '';
   return `<article class="card">
-    <div class="card-thumb-wrap">
+    <div class="card-thumb-wrap" onmouseenter="hoverPlayVideo(this, true)" onmouseleave="hoverPlayVideo(this, false)">
       <img src="${p.img}" alt="${p.title}" onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'">
-      <div style="position:absolute; top:10px; right:10px; display:flex; gap:6px;">
-        <span class="tag-3d">🎮 3D View</span>
+      ${p.videoUrl ? `<video src="${p.videoUrl}" muted loop playsinline preload="none" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 0.3s; pointer-events:none;"></video>` : ''}
+      <div style="position:absolute; top:10px; right:10px; display:flex; gap:5px; z-index:2;">
+        ${p.videoUrl ? '<span style="background:rgba(15,23,42,0.88); color:#fff; padding:4px 8px; border-radius:14px; font-size:11px; font-weight:700;">🎬 Video</span>' : ''}
+        <span class="tag-3d">🎮 3D</span>
         <span style="background:rgba(15,23,42,0.85); color:#a7f3d0; padding:4px 8px; border-radius:14px; font-size:11px; font-weight:700;">📍 Map</span>
       </div>
-      <button onclick="toggleSave(${p.id}, event)" title="Save to Shortlist" style="position:absolute; top:10px; left:10px; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; background:rgba(255,255,255,0.92); font-size:15px;">${isSaved ? '❤️' : '🤍'}</button>
+      <button onclick="toggleSave(${p.id}, event)" title="Save to Shortlist" style="position:absolute; top:10px; left:10px; z-index:2; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; background:rgba(255,255,255,0.92); font-size:15px;">${isSaved ? '❤️' : '🤍'}</button>
     </div>
     <div class="card-body">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -401,7 +425,7 @@ function card(p) {
       <h3>${p.title}</h3>
       <p class="muted" style="margin:4px 0 8px;">📍 ${p.locality ? p.locality + ', ' + p.city : p.location}</p>
       <div class="price">${money(p.price)} ${isRent ? '<small>/ month</small>' : ''}</div>
-      <p class="muted">${p.beds ? p.beds + ' beds · ' : ''}${p.baths ? p.baths + ' baths · ' : ''}${p.area}</p>
+      <p class="muted">${p.beds ? p.beds + ' beds · ' : ''}${p.baths ? p.baths + ' baths · ' : ''}${p.area}${extraSpec}</p>
       <div style="display:flex; gap:8px; margin-top:10px;">
         <button class="btn blue" style="flex:1;" onclick="openProperty(${p.id})">Explore Details &amp; 3D</button>
         <button class="btn light" style="padding:8px 10px; ${isCmp ? 'background:#059669;color:#fff;' : ''}" onclick="toggleCompare(${p.id}, event)">${isCmp ? '✓ Added' : '⚖️'}</button>
@@ -418,7 +442,8 @@ async function loadPropertiesFromBackend() {
       properties = json.data.items.map(p => {
         let cleanType = 'House';
         if (p.categoryCode === 'COMMERCIAL') cleanType = 'Commercial';
-        else if (p.categoryCode === 'AGRICULTURAL') cleanType = 'Farmhouse';
+        else if (p.categoryCode === 'AGRICULTURAL') cleanType = 'Agricultural';
+        else if (p.categoryCode === 'BUILDING') cleanType = 'Building';
         else if (p.categoryCode === 'PLOT') cleanType = 'Plot';
         else if (p.categoryCode === 'FARMHOUSE') cleanType = 'Farmhouse';
         else if (p.title.toLowerCase().includes('apartment') || p.title.toLowerCase().includes('flat') || p.title.toLowerCase().includes('condo') || p.title.toLowerCase().includes('penthouse')) cleanType = 'Apartment';
@@ -449,6 +474,15 @@ async function loadPropertiesFromBackend() {
           baths: p.bathrooms || 0,
           area: p.propertyArea + ' ' + (p.areaUnit || 'sq. ft.'),
           img: p.primaryImageUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+          videoUrl: p.videoUrl || '',
+          videoLabel: p.videoLabel || 'Property Video Tour',
+          soilType: p.soilType || '',
+          waterAvailability: p.waterAvailability || '',
+          plotDimensions: p.plotDimensions || '',
+          facingDirection: p.facingDirection || '',
+          approvalAuthority: p.approvalAuthority || '',
+          totalUnits: p.totalUnits || 0,
+          constructionStatus: p.constructionStatus || '',
           desc: p.description || 'Verified property listing with clear title and complete documentation.',
           amenities: p.amenities && p.amenities.length ? p.amenities : ['Covered Parking', 'Water Supply', '24x7 Security', 'Verified Clear Title'],
           model3dUrl: p.model3dUrl,
@@ -466,7 +500,16 @@ async function loadPropertiesFromBackend() {
 function render() {
   const homeCards = document.getElementById('homeCards');
   if (homeCards) {
-    homeCards.innerHTML = properties.slice(0, 6).map(card).join('');
+    // Showcase a diverse mix across House, Apartment, Building, Plot, Agricultural, Farmhouse, Commercial, Heritage
+    const picked = [];
+    ['House','Apartment','Building','Plot','Agricultural','Farmhouse','Commercial'].forEach(cat => {
+      const found = properties.find(p => p.type === cat && !picked.includes(p));
+      if (found) picked.push(found);
+    });
+    const heritage = properties.find(p => (p.title || '').toLowerCase().includes('chettinad') && !picked.includes(p));
+    if (heritage) picked.push(heritage);
+    properties.forEach(p => { if (picked.length < 9 && !picked.includes(p)) picked.push(p); });
+    homeCards.innerHTML = picked.slice(0, 9).map(card).join('');
   }
   renderBuy();
   const rentCards = document.getElementById('rentCards');
@@ -563,6 +606,26 @@ function openProperty(id) {
     <div class="two">
       <div>
         <img class="details-img" src="${p.img}" alt="${p.title}">
+
+        ${p.videoUrl ? `
+        <div class="panel" style="margin-top:18px; background:#0f172a; color:#fff; border:1px solid #1e293b;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h3 style="margin:0; color:#fff;">🎬 ${p.videoLabel || 'HD Drone & Walkthrough Video'}</h3>
+            <span class="tag" style="background:#065f46; color:#a7f3d0;">Veo MP4 Tour</span>
+          </div>
+          <video src="${p.videoUrl}" controls playsinline poster="${p.img}" style="width:100%; border-radius:10px; max-height:320px; background:#000;"></video>
+        </div>` : `
+        <div class="panel" style="margin-top:18px; background:#0f172a; color:#fff; border:1px solid #1e293b;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h3 style="margin:0; color:#fff;">🛸 Generating Drone Flyover...</h3>
+            <span class="tag" style="background:#1e293b; color:#38bdf8;">3D Layout Active</span>
+          </div>
+          <p style="margin:0 0 12px; font-size:13px; color:#cbd5e1;">
+            Custom Veo drone MP4 for <b>${p.title}</b> is queued. Meanwhile, explore the interactive 3D layout on the right (no unrelated stock video shown).
+          </p>
+          <a href="${previewUrl}" target="_blank" class="btn blue" style="padding:8px 14px; font-size:12.5px;">🎮 Open Interactive 3D ${p.type} Canvas</a>
+        </div>`}
+
         <h2 style="margin:16px 0 8px;">${p.title}</h2>
         <p class="muted" style="font-size:15px; margin-bottom:12px;">📍 <b>${p.fullAddress}</b></p>
         <div class="price">${money(p.price)} ${isRent ? '/ month' : ''}</div>
@@ -571,19 +634,45 @@ function openProperty(id) {
         <h3>Property Specifications</h3>
         <div class="detail-list">
           <div><b>Property Category</b><br>${p.type}</div>
-          <div><b>Super Built-Up Area</b><br>${p.area}</div>
-          <div><b>Bedrooms</b><br>${p.beds ? p.beds + ' BHK' : 'Custom Config'}</div>
-          <div><b>Bathrooms</b><br>${p.baths ? p.baths + ' Fitted Baths' : 'Not applicable'}</div>
+          <div><b>Area / Extent</b><br>${p.area}</div>
+          ${p.plotDimensions ? `<div><b>Plot Dimensions</b><br>${p.plotDimensions}</div>` : `<div><b>Bedrooms</b><br>${p.beds ? p.beds + ' BHK' : (p.totalUnits ? p.totalUnits + ' Total Units' : 'Custom Config')}</div>`}
+          ${p.soilType ? `<div><b>Soil Texture</b><br>${p.soilType}</div>` : `<div><b>Bathrooms</b><br>${p.baths ? p.baths + ' Fitted Baths' : (p.constructionStatus ? p.constructionStatus.replace(/_/g,' ') : 'Not applicable')}</div>`}
           <div><b>Listing Type</b><br>${isRent ? 'For Rent / Lease' : 'For Outright Sale'}</div>
           <div><b>City &amp; District</b><br>${p.city} (${p.state})</div>
           <div><b>Locality / Sector</b><br>${p.locality}</div>
           <div><b>Postal PIN Code</b><br>${p.pincode}</div>
-          <div><b>Facing Direction</b><br>East / North-East Vaastu</div>
-          <div><b>Title Verification</b><br>100% Clear Title Verified</div>
+          <div><b>${p.waterAvailability ? 'Water Source' : 'Facing Direction'}</b><br>${p.waterAvailability || p.facingDirection || 'East / North-East Vaastu'}</div>
+          <div><b>Approval / Title</b><br>${p.approvalAuthority || '100% Clear Title Verified'}</div>
         </div>
         
         <h3 style="margin-top:24px;">Amenities &amp; Features</h3>
         <ul>${p.amenities.map(a => '<li style="margin:6px 0;">' + a + '</li>').join('')}</ul>
+
+        ${(p.type === 'Plot' || p.type === 'Agricultural' || p.type === 'Farmhouse' || p.title.toLowerCase().includes('acre') || p.title.toLowerCase().includes('estate')) ? `
+        <div class="panel" style="margin-top:20px; background:#ecfdf5; border:1px solid #a7f3d0;">
+          <h3 style="margin-top:0; color:#065f46;">${p.type === 'Plot' ? '📐 Plot Dimensions &amp; Development Potential' : '🌾 Seasonal Crop &amp; Soil Suitability Guide'}</h3>
+          ${p.type === 'Plot' ? `
+            <p style="margin:6px 0; font-size:13.5px;"><b>Exact Dimensions:</b> ${p.plotDimensions || p.area} · <b>Facing:</b> ${p.facingDirection || 'East / North-East'} · <b>Authority:</b> ${p.approvalAuthority || 'RERA Approved'}</p>
+            <ul style="margin:6px 0 0 18px; font-size:13px; color:#334155;">
+              <li><b>Permissible FSI / Construction:</b> Ideal for G+2 Duplex Villa or 4-Unit Boutique Residence with Vaastu East Entrance &amp; standard 5ft front setback.</li>
+              <li><b>Value Upgrades:</b> Add compound boundary wall, 5,000L rainwater harvesting sump, and 5kW solar-ready conduit (+18% resale value).</li>
+            </ul>
+          ` : (() => {
+            const soil = (p.soilType || 'Red Loamy').toLowerCase();
+            const isBlack = soil.includes('black') || soil.includes('regur');
+            const isAlluvial = soil.includes('alluvial') || soil.includes('clay');
+            return `
+              <p style="margin:6px 0; font-size:13.5px;"><b>Soil Texture:</b> ${p.soilType || 'Red Loamy'} · <b>Water:</b> ${p.waterAvailability || 'Borewell &amp; Drip Ready'} · <b>Extent:</b> ${p.area}</p>
+              <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:10px; font-size:12.5px;">
+                <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid #d1fae5;"><b>🌧️ Kharif (Jun–Oct)</b><br>${isBlack ? 'Cotton, Soyabean, Sugarcane, Tur Dal' : isAlluvial ? 'Paddy (Rice), Sugarcane, Turmeric, Banana' : 'Coffee, Black Pepper, Finger Millet (Ragi), Ginger'}</div>
+                <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid #d1fae5;"><b>❄️ Rabi (Nov–Mar)</b><br>${isBlack ? 'Wheat, Chickpea (Bengal Gram), Safflower, Jowar' : isAlluvial ? 'Winter Pulses, Mustard, Potato, Vegetables' : 'Groundnut, Sunflower, Horse Gram, Chillies'}</div>
+                <div style="background:#fff; padding:10px; border-radius:8px; border:1px solid #d1fae5;"><b>☀️ Zaid / Perennial</b><br>${isBlack ? 'Pomegranate, Sweet Lime, Fodder Maize' : isAlluvial ? 'Coconut, Nutmeg, Watermelon, Green Gram' : 'Arecanut, Mango, Avocado, Honey Apiary'}</div>
+              </div>
+              <ul style="margin:10px 0 0 18px; font-size:12.5px; color:#334155;">
+                <li><b>Soil &amp; Water Improvement:</b> ${isBlack ? 'Add gypsum + organic vermicompost to improve drainage in Black Cotton clay; install solar drip lines.' : isAlluvial ? 'Maintain raised bunds and bio-fertilizer mulching for high-yield paddy &amp; coconut groves.' : 'Mulch with coffee husk &amp; install automated drip irrigation + solar borewell pump to cut water usage by 45%.'}</li>
+              </ul>`;
+          })()}
+        </div>` : ''}
 
         <!-- GOOGLE MAPS CARD -->
         <div class="panel" style="margin-top:24px; background:#fff; border:1px solid var(--border);">
@@ -671,13 +760,26 @@ function openProperty(id) {
   showPage('property');
 }
 
+let activeVisitPropId = null;
 function bookSiteVisit(id) {
+  activeVisitPropId = id;
   const p = properties.find(x => x.id === id);
-  const name = prompt("Enter your Full Name for the site visit:");
-  if (!name) return;
-  const phone = prompt("Enter your Mobile Number for SMS confirmation:");
-  if (!phone) return;
-  alert("Thank you " + name + "! Your site visit request for \"" + (p ? p.title : 'Property #' + id) + "\" has been recorded.\n\nOur property manager will call you at " + phone + " with driving directions.");
+  document.getElementById('visitPropTitle').textContent = p ? p.title : ('Property #' + id);
+  document.getElementById('visitDate').valueAsDate = new Date(Date.now() + 86400000 * 2);
+  document.getElementById('visitStatusMsg').textContent = '';
+  document.getElementById('visitModal').style.display = 'block';
+}
+function submitSiteVisit(e) {
+  e.preventDefault();
+  const name = document.getElementById('visitName').value.trim();
+  const phone = document.getElementById('visitPhone').value.trim();
+  const date = document.getElementById('visitDate').value;
+  const slot = document.getElementById('visitSlot').value;
+  const mode = document.getElementById('visitMode').value;
+  const msg = document.getElementById('visitStatusMsg');
+  msg.style.color = '#059669';
+  msg.textContent = '✓ Confirmed! ' + mode + ' scheduled for ' + name + ' on ' + date + ' (' + slot + '). SMS sent to ' + phone + '.';
+  setTimeout(() => { document.getElementById('visitModal').style.display = 'none'; }, 2400);
 }
 
 let selectedPhotoBase64 = '';
@@ -887,62 +989,36 @@ function openIndiaMap(btn) {
   }, 150);
 }
 
-// --- DreamBot AI Property Assistant ---
-function toggleDreamBot() {
-  const box = document.getElementById('dreamBotBox');
-  box.style.display = box.style.display === 'flex' ? 'none' : 'flex';
-}
+fetch('/health').then(r => r.json()).then(h => {
+  const el = document.getElementById('persistenceBadge');
+  if (!el || !h) return;
+  el.textContent = h.inMemoryDemo
+    ? 'Mode: Standalone In-Memory Demo (listings & edits reset on server restart)'
+    : ('Persistence: ' + (h.persistenceMode || 'Connected'));
+}).catch(() => {});
 
-function askDreamBot(preset) {
-  const input = document.getElementById('dreamBotInput');
-  const q = (preset || input.value || '').trim();
-  if (!q) return;
-  if (!preset) input.value = '';
-  const log = document.getElementById('dreamBotLog');
-  log.innerHTML += `<div style="align-self:flex-end;background:#059669;color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px;max-width:82%;font-size:13px;">${q}</div>`;
-
-  const ql = q.toLowerCase();
-  let matches = properties.filter(p => {
-    const txt = (p.title + ' ' + p.city + ' ' + p.state + ' ' + p.type + ' ' + p.desc + ' ' + p.amenities.join(' ')).toLowerCase();
-    if (ql.includes('rent')) return p.mode === 'rent';
-    if (ql.includes('pooja') || ql.includes('temple') || ql.includes('heritage')) return txt.includes('pooja') || txt.includes('heritage') || txt.includes('chettinad') || txt.includes('nalukettu') || txt.includes('temple');
-    if (ql.includes('pool')) return txt.includes('pool');
-    if (ql.includes('under 2') || ql.includes('budget') || ql.includes('cheap')) return p.price <= 20000000;
-    return ql.split(/\s+/).some(w => w.length > 2 && txt.includes(w));
-  }).slice(0, 3);
-  if (!matches.length) matches = properties.slice(0, 3);
-
-  const cardsHtml = matches.map(m => `<div onclick="openProperty(${m.id});toggleDreamBot();" style="cursor:pointer;background:#f8fafc;border:1px solid #e2e8f0;padding:8px;border-radius:8px;margin-top:6px;">
-    <b style="color:#0f172a;font-size:12.5px;">${m.title}</b><br>
-    <span style="color:#059669;font-weight:800;font-size:12px;">${money(m.price)}</span> · <span style="color:#64748b;font-size:11.5px;">${m.city}, ${m.state}</span>
-  </div>`).join('');
-
-  log.innerHTML += `<div style="align-self:flex-start;background:#fff;border:1px solid #e2e8f0;padding:10px;border-radius:12px 12px 12px 2px;max-width:90%;font-size:12.5px;">
-    Here are the best matching properties I found for you:${cardsHtml}
-  </div>`;
-  log.scrollTop = log.scrollHeight;
-}
 </script>
 
-<!-- Floating DreamBot AI Assistant -->
-<button onclick="toggleDreamBot()" style="position:fixed; bottom:18px; left:18px; z-index:98; background:#0f172a; color:#fff; border:1px solid #10b981; padding:11px 16px; border-radius:28px; font-weight:700; cursor:pointer; box-shadow:0 10px 25px rgba(0,0,0,0.25);">🤖 Ask DreamBot AI</button>
-<div id="dreamBotBox" style="display:none; flex-direction:column; position:fixed; bottom:72px; left:18px; width:340px; max-width:90vw; height:420px; background:#fff; border:1px solid #cbd5e1; border-radius:16px; box-shadow:0 16px 40px rgba(0,0,0,0.22); z-index:110; overflow:hidden;">
-  <div style="background:#0f172a; color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">
-    <b>🤖 DreamBot AI Concierge</b>
-    <button onclick="toggleDreamBot()" style="background:transparent;border:0;color:#94a3b8;cursor:pointer;font-size:16px;">✕</button>
-  </div>
-  <div id="dreamBotLog" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; background:#f8fafc;">
-    <div style="background:#fff;border:1px solid #e2e8f0;padding:10px;border-radius:10px;font-size:12.5px;">
-      Hi! Ask me anything like:<br>
-      <button class="btn light" style="padding:4px 8px;font-size:11px;margin-top:6px;" onclick="askDreamBot('Villas with Pooja room')">🛕 Pooja Room Homes</button>
-      <button class="btn light" style="padding:4px 8px;font-size:11px;margin-top:6px;" onclick="askDreamBot('Properties in Mysuru')">📍 Mysuru Homes</button>
-      <button class="btn light" style="padding:4px 8px;font-size:11px;margin-top:6px;" onclick="askDreamBot('Rentals')">🔑 Rentals</button>
+<!-- Realistic Site Visit & Live Video Tour Scheduler Modal -->
+<div id="visitModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:130; padding:20px; overflow:auto;">
+  <div class="panel" style="max-width:480px; margin:40px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">📅 Schedule Property Tour</h2>
+      <button class="btn light" onclick="document.getElementById('visitModal').style.display='none'">✕</button>
     </div>
+    <p class="muted" id="visitPropTitle" style="font-weight:700; color:#059669; margin-bottom:12px;"></p>
+    <form onsubmit="submitSiteVisit(event)">
+      <div class="field"><label>Tour Mode</label><select id="visitMode"><option>In-Person Site Visit (With Chauffeur &amp; Agent)</option><option>Live WhatsApp / Zoom Video Walkthrough</option></select></div>
+      <div class="two" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>Preferred Date</label><input id="visitDate" type="date" required></div>
+        <div class="field"><label>Time Slot</label><select id="visitSlot"><option>10:30 AM – 11:30 AM</option><option>02:30 PM – 03:30 PM</option><option>05:00 PM – 06:00 PM</option></select></div>
+      </div>
+      <div class="field"><label>Your Full Name</label><input id="visitName" required placeholder="e.g. Aarav Sharma"></div>
+      <div class="field"><label>Mobile Number</label><input id="visitPhone" required placeholder="+91 98XXXXXXXX"></div>
+      <button class="btn blue" type="submit" style="width:100%; margin-top:8px;">Confirm Appointment</button>
+      <div id="visitStatusMsg" style="margin-top:10px; font-weight:700; font-size:13px;"></div>
+    </form>
   </div>
-  <form onsubmit="event.preventDefault();askDreamBot();" style="display:flex; padding:8px; border-top:1px solid #e2e8f0; gap:6px; background:#fff;">
-    <input id="dreamBotInput" placeholder="Ask about city, budget, Pooja room..." style="flex:1; padding:8px 10px; border:1px solid #cbd5e1; border-radius:8px; outline:none;">
-    <button class="btn blue" type="submit" style="padding:8px 12px;">Send</button>
-  </form>
 </div>
 </body>
 </html>

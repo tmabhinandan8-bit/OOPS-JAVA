@@ -5,11 +5,12 @@ A full-stack, responsive, and professional web application designed for property
 
 ---
 
-## Standalone two-file version
+## Standalone Runtime & Automated Video Pipeline
 
-- `index.front` contains the complete standalone frontend.
-- `backend.java` contains the embedded Java server and serves `index.front` as HTML at `http://localhost:8080/`.
-- Start it with `.\start.ps1` or `.\start.bat` using JDK 11. The Maven/Servlet source tree remains available separately.
+- `src/main/webapp/index.html` is the active frontend served at `http://localhost:8080/`.
+- `RealEstateBackend.java` contains the embedded Java HTTP server (`com.sun.net.httpserver.HttpServer`) and REST APIs.
+- Start it with `.\start.ps1` or `.\start.bat` using JDK 11+, or deploy via `Dockerfile`.
+- Optional Veo video generation: configure `GEMINI_API_KEY` in `.env`, install `google-genai` and `requests`, and run `python generate_property_videos.py`.
 
 ---
 

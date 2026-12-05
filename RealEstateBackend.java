@@ -82,10 +82,13 @@ public class RealEstateBackend {
         return 8080;
     }
 
-    private static String resolveCorsOrigin() {
+    public static String resolveCorsOrigin() {
         Map<String, String> dotEnv = DBConnection.loadDotEnv();
-        String origin = DBConnection.getConfig("CORS_ORIGIN", dotEnv, "*");
-        return (origin == null || origin.trim().isEmpty()) ? "*" : origin.trim();
+        String origin = DBConnection.getConfig("CORS_ORIGIN", dotEnv, "");
+        if (origin == null || origin.trim().isEmpty()) {
+            return "http://localhost:" + SERVER_PORT;
+        }
+        return origin.trim();
     }
 
     public enum PersistenceMode {
@@ -2796,6 +2799,102 @@ public class RealEstateBackend {
             attachOwner(p30, agent); p30.setAverageRating(4.7); p30.setViewsCount(240);
             properties.put(130, p30);
 
+            // 31. Mumbai, Maharashtra: 18-Story Corporate & Residential Twin Towers (BIG BUILDING)
+            Building p31 = new Building();
+            p31.setPropertyId(131); p31.setOwnerId(agent.getUserId());
+            p31.setTitle("Skyward 18-Story Corporate & Residential Twin Towers");
+            p31.setPurpose("BUY"); p31.setPrice(285000000); p31.setPropertyArea(85000); p31.setTotalUnits(64);
+            p31.setBuildingType("HIGH_RISE_TWIN_TOWER"); p31.setConstructionStatus("READY_TO_MOVE"); p31.setBuilderName("Skyward Infra Mumbai");
+            p31.setState("Maharashtra"); p31.setCity("Mumbai"); p31.setLocality("Worli Sea Face");
+            p31.setAddress("Tower A & B, Annie Besant Road, Worli, Mumbai"); p31.setPincode("400018");
+            p31.setLatitude(19.0176); p31.setLongitude(72.8172);
+            p31.setApprovalStatus("APPROVED"); p31.setListingStatus("AVAILABLE"); p31.setFeatured(true);
+            p31.setDescription("Flagship 18-floor twin tower landmark with glass curtain facade, 64 luxury & commercial suites, 3-level basement parking, helipad deck, and LEED Gold rating.");
+            p31.setAmenities(Arrays.asList("18 Floors", "64 Units", "Helipad Sky Deck", "3-Level Basement Parking", "LEED Gold Certified"));
+            p31.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p31, agent); p31.setAverageRating(4.9); p31.setViewsCount(520);
+            properties.put(131, p31);
+
+            // 32. Bengaluru, Karnataka: 14-Floor Horizon IT Business Tower (BIG BUILDING)
+            Building p32 = new Building();
+            p32.setPropertyId(132); p32.setOwnerId(owner.getUserId());
+            p32.setTitle("Horizon 14-Floor Mixed-Use IT Business Tower");
+            p32.setPurpose("BUY"); p32.setPrice(195000000); p32.setPropertyArea(62000); p32.setTotalUnits(42);
+            p32.setBuildingType("COMMERCIAL_IT_BUILDING"); p32.setConstructionStatus("READY_TO_MOVE"); p32.setBuilderName("Horizon Tech Infra");
+            p32.setState("Karnataka"); p32.setCity("Bengaluru"); p32.setLocality("Outer Ring Road");
+            p32.setAddress("Plot 45, Bellandur Gate, Outer Ring Road, Bengaluru"); p32.setPincode("560103");
+            p32.setLatitude(12.9260); p32.setLongitude(77.6762);
+            p32.setApprovalStatus("APPROVED"); p32.setListingStatus("AVAILABLE"); p32.setFeatured(true);
+            p32.setDescription("14-story Grade-A glass corporate tower with food court podium, 42 modular office suites, 100% DG power backup, and EV charging bays.");
+            p32.setAmenities(Arrays.asList("14 Floors", "42 Office Suites", "Food Court Podium", "100% DG Backup", "EV Charging"));
+            p32.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p32, owner); p32.setAverageRating(4.8); p32.setViewsCount(390);
+            properties.put(132, p32);
+
+            // 33. Mandya, Karnataka: 8.0 Acre Black Cotton & Sugarcane Irrigated Farmland (AGRICULTURAL)
+            AgriculturalLand p33 = new AgriculturalLand();
+            p33.setPropertyId(133); p33.setOwnerId(seller.getUserId());
+            p33.setTitle("8.0 Acre Black Cotton & Sugarcane Irrigated Farmland");
+            p33.setPurpose("BUY"); p33.setPrice(24000000); p33.setPropertyArea(8.0); p33.setTotalLandArea(8.0); p33.setAreaUnit("Acres");
+            p33.setLandType("IRRIGATED_FARMLAND"); p33.setSoilType("Black Cotton (Regur)"); p33.setWaterAvailability("Cauvery Canal + 3 Borewells"); p33.setHasBorewell(true);
+            p33.setState("Karnataka"); p33.setCity("Mysuru"); p33.setLocality("Srirangapatna / Mandya Belt");
+            p33.setAddress("Survey No. 88/2, KRS Canal Road, Srirangapatna, Mandya District"); p33.setPincode("571438");
+            p33.setLatitude(12.4181); p33.setLongitude(76.6947);
+            p33.setApprovalStatus("APPROVED"); p33.setListingStatus("AVAILABLE"); p33.setFeatured(true);
+            p33.setDescription("Fertile 8-acre Black Cotton (Regur) agricultural land (~590 x 590 ft) with perennial Cauvery canal irrigation, 3 solar borewells, farm storage shed, and tar road access.");
+            p33.setAmenities(Arrays.asList("Black Cotton Soil", "3 Solar Borewells", "Cauvery Canal Water", "590x590 ft Dimensions", "Tar Road Frontage"));
+            p33.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p33, seller); p33.setAverageRating(4.9); p33.setViewsCount(340);
+            properties.put(133, p33);
+
+            // 34. Thrissur, Kerala: 4.2 Acre Alluvial Riverbank Paddy & Coconut Estate (AGRICULTURAL)
+            AgriculturalLand p34 = new AgriculturalLand();
+            p34.setPropertyId(134); p34.setOwnerId(owner.getUserId());
+            p34.setTitle("4.2 Acre Alluvial Riverbank Paddy & Coconut Estate");
+            p34.setPurpose("BUY"); p34.setPrice(14500000); p34.setPropertyArea(4.2); p34.setTotalLandArea(4.2); p34.setAreaUnit("Acres");
+            p34.setLandType("ESTATE_LAND"); p34.setSoilType("Alluvial Clay-Loam"); p34.setWaterAvailability("Perennial River + Open Well"); p34.setHasBorewell(true);
+            p34.setState("Kerala"); p34.setCity("Kochi"); p34.setLocality("Chalakudy / Thrissur Corridor");
+            p34.setAddress("Survey No. 112/4, Chalakudy Riverbank Road, Thrissur District"); p34.setPincode("680307");
+            p34.setLatitude(10.3070); p34.setLongitude(76.3340);
+            p34.setApprovalStatus("APPROVED"); p34.setListingStatus("AVAILABLE"); p34.setFeatured(false);
+            p34.setDescription("Lush 4.2-acre Alluvial Clay-Loam farmland (~428 x 428 ft) ideal for Paddy, Coconut, Banana, and Nutmeg with abundant natural river water and drip lines.");
+            p34.setAmenities(Arrays.asList("Alluvial Clay-Loam Soil", "River Water Access", "Drip Irrigation", "428x428 ft Dimensions", "Clear Patta Title"));
+            p34.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p34, owner); p34.setAverageRating(4.8); p34.setViewsCount(275);
+            properties.put(134, p34);
+
+            // 35. Bengaluru, Karnataka: BDA Approved Corner Plot 50x80 ft (PLOT)
+            Plot p35 = new Plot();
+            p35.setPropertyId(135); p35.setOwnerId(seller.getUserId());
+            p35.setTitle("BDA Approved Corner Villa Plot (50x80 ft · 4,000 Sq.Ft.)");
+            p35.setPurpose("BUY"); p35.setPrice(32000000); p35.setPropertyArea(4000); p35.setTotalArea(4000); p35.setAreaUnit("Sq. Ft.");
+            p35.setPlotType("CORNER_RESIDENTIAL_PLOT"); p35.setPlotDimensions("50 ft x 80 ft"); p35.setFacingDirection("NORTH_EAST"); p35.setApprovalAuthority("BDA & RERA Approved");
+            p35.setState("Karnataka"); p35.setCity("Bengaluru"); p35.setLocality("HSR Layout Sector 2");
+            p35.setAddress("Plot 109, 27th Main, HSR Layout Sector 2, Bengaluru"); p35.setPincode("560102");
+            p35.setLatitude(12.9121); p35.setLongitude(77.6446);
+            p35.setApprovalStatus("APPROVED"); p35.setListingStatus("AVAILABLE"); p35.setFeatured(true);
+            p35.setDescription("Prime 50 x 80 ft (4,000 Sq.Ft.) North-East corner BDA plot with 60ft/40ft double road frontage, underground power & Cauvery water line.");
+            p35.setAmenities(Arrays.asList("50x80 ft Dimensions", "North-East Corner", "BDA A-Khata", "60ft Concrete Road"));
+            p35.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p35, seller); p35.setAverageRating(4.9); p35.setViewsCount(410);
+            properties.put(135, p35);
+
+            // 36. Mysuru, Karnataka: MUDA Lakeview Residential Site 30x40 ft (PLOT)
+            Plot p36 = new Plot();
+            p36.setPropertyId(136); p36.setOwnerId(owner.getUserId());
+            p36.setTitle("MUDA Lakeview Residential Site (30x40 ft · 1,200 Sq.Ft.)");
+            p36.setPurpose("BUY"); p36.setPrice(5400000); p36.setPropertyArea(1200); p36.setTotalArea(1200); p36.setAreaUnit("Sq. Ft.");
+            p36.setPlotType("RESIDENTIAL_PLOT"); p36.setPlotDimensions("30 ft x 40 ft"); p36.setFacingDirection("EAST"); p36.setApprovalAuthority("MUDA Approved");
+            p36.setState("Karnataka"); p36.setCity("Mysuru"); p36.setLocality("Hebbal 2nd Stage");
+            p36.setAddress("Site 214, Lakeview Avenue, Hebbal 2nd Stage, Mysuru"); p36.setPincode("570016");
+            p36.setLatitude(12.3562); p36.setLongitude(76.6095);
+            p36.setApprovalStatus("APPROVED"); p36.setListingStatus("AVAILABLE"); p36.setFeatured(false);
+            p36.setDescription("Ready-to-build 30 x 40 ft (1,200 Sq.Ft.) East-facing MUDA residential plot with compound wall, avenue trees, and immediate water/electricity connection.");
+            p36.setAmenities(Arrays.asList("30x40 ft Dimensions", "East Facing Vaastu", "MUDA Clear Title", "40ft Tar Road"));
+            p36.setImageUrls(Arrays.asList("https://images.unsplash.com/photo-1500937386664-56d1dfef3854?auto=format&fit=crop&w=1200&q=80"));
+            attachOwner(p36, owner); p36.setAverageRating(4.7); p36.setViewsCount(225);
+            properties.put(136, p36);
+
             propSeq.set(200);
 
             // Seed visits, rental agreement, verification, favorites, reviews, and audit log
@@ -3899,7 +3998,8 @@ public class RealEstateBackend {
                     + "\"redisConnected\":" + RedisStore.getInstance().isConnected() + ","
                     + "\"sseSubscribers\":" + SseEventHub.getInstance().activeSubscribers() + ","
                     + "\"dbIdlePool\":" + DBConnection.getInstance().getIdlePoolSize() + ","
-                    + "\"persistenceMode\":" + JsonUtil.escape("STANDALONE_BACKEND") + ","
+                    + "\"persistenceMode\":" + JsonUtil.escape(activePersistenceMode.name()) + ","
+                    + "\"inMemoryDemo\":" + (activePersistenceMode == PersistenceMode.IN_MEMORY_DEMO) + ","
                     + "\"supabaseConfigured\":false,"
                     + "\"uptimeSeconds\":" + uptime + ","
                     + "\"activeSessions\":" + sessionManager.activeCount() + ","
@@ -3983,6 +4083,7 @@ public class RealEstateBackend {
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
         if (lower.endsWith(".webp")) return "image/webp";
         if (lower.endsWith(".svg")) return "image/svg+xml";
+        if (lower.endsWith(".mp4")) return "video/mp4";
         if (lower.endsWith(".woff2")) return "font/woff2";
         if (lower.endsWith(".glb")) return "model/gltf-binary";
         if (lower.endsWith(".gltf")) return "model/gltf+json";
@@ -4307,18 +4408,10 @@ public class RealEstateBackend {
     }
 
     public static String resolveVideoUrl(Property p) {
-        if (p.getVideoUrl() != null && !p.getVideoUrl().trim().isEmpty()) return p.getVideoUrl();
-        String cat = p.getCategoryCode() != null ? p.getCategoryCode().toUpperCase() : "RESIDENTIAL";
-        String title = p.getTitle() != null ? p.getTitle().toLowerCase() : "";
-        if ("AGRICULTURAL".equals(cat)) return "https://videos.pexels.com/video-files/1851190/1851190-hd_1280_720_25fps.mp4";
-        if ("FARMHOUSE".equals(cat)) return "https://videos.pexels.com/video-files/5527788/5527788-hd_1280_720_25fps.mp4";
-        if ("PLOT".equals(cat)) return "https://videos.pexels.com/video-files/3129957/3129957-hd_1280_720_25fps.mp4";
-        if ("COMMERCIAL".equals(cat)) return "https://videos.pexels.com/video-files/853870/853870-hd_1280_720_25fps.mp4";
-        if ("BUILDING".equals(cat)) return "https://videos.pexels.com/video-files/2882118/2882118-hd_1280_720_24fps.mp4";
-        if (title.contains("apartment") || title.contains("flat") || title.contains("pg") || title.contains("condo")) {
-            return "https://videos.pexels.com/video-files/7578547/7578547-hd_1280_720_30fps.mp4";
+        if (p.getVideoUrl() != null && !p.getVideoUrl().trim().isEmpty()) {
+            return p.getVideoUrl().trim();
         }
-        return "https://videos.pexels.com/video-files/7578552/7578552-hd_1280_720_30fps.mp4";
+        return "";
     }
 
     public static String resolveVideoLabel(Property p) {
@@ -4485,6 +4578,23 @@ public class RealEstateBackend {
             sb.append(",\"bedrooms\":").append(fh.getBedrooms())
               .append(",\"bathrooms\":").append(fh.getBathrooms())
               .append(",\"furnishingStatus\":\"FULLY_FURNISHED\"");
+        } else if (p instanceof AgriculturalLand) {
+            AgriculturalLand al = (AgriculturalLand) p;
+            sb.append(",\"bedrooms\":0,\"bathrooms\":0,\"furnishingStatus\":\"N/A\"")
+              .append(",\"soilType\":").append(JsonUtil.escape(al.getSoilType() != null ? al.getSoilType() : "Red Loamy"))
+              .append(",\"waterAvailability\":").append(JsonUtil.escape(al.getWaterAvailability() != null ? al.getWaterAvailability() : "Borewell & Rainfed"))
+              .append(",\"hasBorewell\":").append(al.isHasBorewell());
+        } else if (p instanceof Plot) {
+            Plot pl = (Plot) p;
+            sb.append(",\"bedrooms\":0,\"bathrooms\":0,\"furnishingStatus\":\"N/A\"")
+              .append(",\"plotDimensions\":").append(JsonUtil.escape(pl.getPlotDimensions() != null ? pl.getPlotDimensions() : "40 ft x 60 ft"))
+              .append(",\"facingDirection\":").append(JsonUtil.escape(pl.getFacingDirection() != null ? pl.getFacingDirection() : "EAST"))
+              .append(",\"approvalAuthority\":").append(JsonUtil.escape(pl.getApprovalAuthority() != null ? pl.getApprovalAuthority() : "RERA Approved"));
+        } else if (p instanceof Building) {
+            Building b = (Building) p;
+            sb.append(",\"bedrooms\":0,\"bathrooms\":0,\"furnishingStatus\":\"N/A\"")
+              .append(",\"totalUnits\":").append(b.getTotalUnits())
+              .append(",\"constructionStatus\":").append(JsonUtil.escape(b.getConstructionStatus() != null ? b.getConstructionStatus() : "READY_TO_MOVE"));
         } else {
             sb.append(",\"bedrooms\":0,\"bathrooms\":0,\"furnishingStatus\":\"N/A\"");
         }
@@ -4573,6 +4683,28 @@ public class RealEstateBackend {
         }
     }
 
+    private static void triggerAsyncVideoGeneration(final int propertyId) {
+        File script = new File("generate_property_videos.py");
+        if (!script.exists()) return;
+        Thread t = new Thread(() -> {
+            try {
+                ProcessBuilder pb = new ProcessBuilder("python", script.getAbsolutePath(), "--id", String.valueOf(propertyId));
+                pb.redirectErrorStream(true);
+                Process proc = pb.start();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(proc.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        System.out.println("[VideoWorker #" + propertyId + "] " + line);
+                    }
+                }
+            } catch (Exception e) {
+                System.err.println("[VideoWorker #" + propertyId + "] Notice: " + e.getMessage());
+            }
+        }, "veo-video-worker-" + propertyId);
+        t.setDaemon(true);
+        t.start();
+    }
+
     private static class PropertyHandler implements HttpHandler {
         @Override
         public void handle(HttpExchange ex) throws IOException {
@@ -4594,6 +4726,14 @@ public class RealEstateBackend {
                         int id = requireInt(params, "propertyId");
                         Property updated = propertyDAO.updateWithIDORCheck(id, params, u);
                         sendJson(ex, 200, JsonUtil.success("Property updated", serializeProperty(updated, true)));
+                    } else if (path.endsWith("/video")) {
+                        int id = requireInt(params, "propertyId");
+                        Property existing = propertyDAO.getById(id);
+                        String vUrl = params.get("videoUrl");
+                        if (vUrl != null && !vUrl.trim().isEmpty()) {
+                            existing.setVideoUrl(vUrl.trim());
+                        }
+                        sendJson(ex, 200, JsonUtil.success("Property video updated", serializeProperty(existing, true)));
                     } else {
                         String catCode = params.get("categoryCode");
                         if (catCode == null || catCode.trim().isEmpty()) catCode = "RESIDENTIAL";
@@ -4718,6 +4858,7 @@ public class RealEstateBackend {
                         Property saved = propertyDAO.save(p, u);
                         AsyncNotificationService.getInstance().dispatchNotification(1, "admin@realestate.com", "New Listing Submitted", u.getFullName() + " posted: " + saved.getTitle());
                         SseEventHub.getInstance().broadcastToUser(1, "audit_event", "{\"action\":\"PROPERTY_CREATED\",\"details\":" + JsonUtil.escape("New listing: " + saved.getTitle()) + "}");
+                        triggerAsyncVideoGeneration(saved.getPropertyId());
                         sendJson(ex, 200, JsonUtil.success("Property posted successfully", serializeProperty(saved, true)));
                     }
                 } else {
