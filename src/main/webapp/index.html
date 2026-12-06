@@ -63,6 +63,12 @@ nav button:hover,nav button.active{background:var(--light-green);color:var(--blu
 footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;margin-top:50px;line-height:1.8}
 @media(max-width:920px){.grid{grid-template-columns:repeat(2,1fr)}.features{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
 @media(max-width:580px){.grid{grid-template-columns:1fr}.features{grid-template-columns:1fr}.hero{padding:40px 20px}.container{padding:16px 14px}.detail-list{grid-template-columns:1fr}nav button{padding:8px 10px}}
+body.dark{--bg:#0b1120;--ink:#e2e8f0;--muted:#94a3b8;--white:#111827;--border:#1e293b;--light-green:#064e3b;--navy:#f8fafc;background:#0b1120;color:#e2e8f0}
+body.dark header,body.dark .panel,body.dark .card,body.dark .feature,body.dark .search{background:#111827;border-color:#1e293b;color:#e2e8f0}
+body.dark .detail-list div{background:#1e293b;border-color:#334155}
+body.dark input,body.dark select,body.dark textarea{background:#0f172a;color:#f8fafc;border-color:#334155}
+body.dark nav button{color:#cbd5e1}
+body.dark footer{background:#020617}
 </style>
 </head>
 <body>
@@ -74,8 +80,16 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
     <button onclick="showPage('rent',this)">Rentals</button>
     <button onclick="openIndiaMap(this)">🗺️ India Map</button>
     <button onclick="showPage('sell',this)">Sell / List</button>
+    <button onclick="openDashboard(this)">Dashboard</button>
+    <button onclick="openAffordModal()">💰 Planner</button>
     <button onclick="showPage('about',this)">About &amp; Services</button>
     <button id="navLoginBtn" onclick="showPage('login',this)">Login</button>
+    <button id="themeBtn" onclick="toggleTheme()" title="Toggle Dark Mode" style="padding:8px 10px;">🌙</button>
+    <select id="langSelect" onchange="setLang(this.value)" style="padding:6px 8px; border-radius:8px; border:1px solid var(--border); font-weight:700; font-size:12px;">
+      <option value="en">EN</option>
+      <option value="hi">हिं</option>
+      <option value="kn">ಕನ್ನಡ</option>
+    </select>
   </nav>
 </div></header>
 
@@ -83,7 +97,30 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
 <!-- INDIA MAP EXPLORER SECTION -->
 <section id="mapExplorer" class="page">
   <div class="section-head">
-    <div><h2>🗺️ Interactive All-India Property Map</h2><p class="muted">Click any pin across 10 Indian states to preview its photo, price, and launch its 3D model.</p></div>
+    <div><h2>🗺️ Interactive All-India Property Map</h2><p class="muted">Click any pin across Indian states to preview its photo, price, and launch its 3D model.</p></div>
+  </div>
+  <div class="search" style="max-width:100%; margin:0 0 14px;">
+    <select id="mapFilterPurpose" onchange="renderIndiaMapPins()">
+      <option value="">Buy &amp; Rent</option>
+      <option value="buy">For Sale (Buy)</option>
+      <option value="rent">For Rent / Lease</option>
+    </select>
+    <select id="mapFilterType" onchange="renderIndiaMapPins()">
+      <option value="">All Categories</option>
+      <option value="House">House / Villa</option>
+      <option value="Apartment">Apartment</option>
+      <option value="Building">Building / Tower</option>
+      <option value="Plot">Plot / Site</option>
+      <option value="Agricultural">Agricultural</option>
+      <option value="Farmhouse">Farmhouse</option>
+      <option value="Commercial">Commercial</option>
+    </select>
+    <select id="mapFilterPrice" onchange="renderIndiaMapPins()">
+      <option value="">Any Price</option>
+      <option value="10000000">Under ₹1 Cr</option>
+      <option value="30000000">Under ₹3 Cr</option>
+      <option value="100000000">Under ₹10 Cr</option>
+    </select>
   </div>
   <div class="panel" style="padding:12px;">
     <div id="indiaMapCanvas" style="height:540px; border-radius:12px; z-index:1;"></div>
@@ -183,6 +220,26 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
       <option value="low">Price: Low to High</option>
       <option value="high">Price: High to Low</option>
     </select>
+    <select id="buyRadius" onchange="applyNearMeFilter()">
+      <option value="">📍 Near Me: All</option>
+      <option value="5">Within 5 km</option>
+      <option value="15">Within 15 km</option>
+      <option value="50">Within 50 km</option>
+    </select>
+    <select id="buyBeds" onchange="renderBuy()">
+      <option value="">Any BHK</option>
+      <option value="1">1+ BHK</option>
+      <option value="2">2+ BHK</option>
+      <option value="3">3+ BHK</option>
+      <option value="4">4+ BHK</option>
+    </select>
+    <select id="buyMaxPrice" onchange="renderBuy()">
+      <option value="">Any Budget</option>
+      <option value="7500000">Under ₹75 Lakh</option>
+      <option value="15000000">Under ₹1.5 Cr</option>
+      <option value="50000000">Under ₹5 Cr</option>
+      <option value="150000000">Under ₹15 Cr</option>
+    </select>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px;">
     <button type="button" class="btn light" onclick="applySmartTag('all')">All Listings</button>
@@ -218,6 +275,9 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
   <div class="section-head">
     <div><h2>List Your Property</h2><p class="muted">Submit your property information for buyers and renters to discover with 3D model tours.</p></div>
   </div>
+  <div id="sellAuthNotice" class="panel" style="display:none; background:#fffbeb; border:1px solid #fde68a; margin-bottom:14px;">
+    <b>🔒 Sign in required to publish:</b> Please <button type="button" class="btn blue" style="padding:6px 12px; font-size:12px; margin-left:6px;" onclick="showPage('login', document.getElementById('navLoginBtn'))">Sign In / Register</button> before submitting a listing.
+  </div>
   <form class="panel" onsubmit="submitListing(event)">
     <div class="two">
       <div>
@@ -227,6 +287,19 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
         <div class="field"><label>Price (₹)</label><input id="sellPrice" type="number" required placeholder="e.g. 18500000"></div>
         <div class="field"><label>State &amp; City</label><input id="sellCity" required placeholder="e.g. Mysuru, Karnataka"></div>
         <div class="field"><label>Complete Address &amp; Landmark</label><input id="sellAddress" required placeholder="Plot/Door No, Street, Locality, Landmark, PIN Code"></div>
+        <div class="field">
+          <label>📍 Exact Property Location on Map (Click or Drag Pin)</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="btn light" style="padding:7px 12px; font-size:12px;" onclick="geocodeSellAddress()">🔍 Find Address on Map</button>
+            <button type="button" class="btn light" style="padding:7px 12px; font-size:12px;" onclick="useMyLocationForSell()">📍 Use My GPS</button>
+            <span id="sellGeoStatus" class="muted" style="font-size:12px; align-self:center;"></span>
+          </div>
+          <div id="sellMapPicker" style="height:210px; border-radius:10px; border:1px solid var(--border); margin-bottom:8px; z-index:1;"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <input id="sellLat" type="number" step="any" placeholder="Latitude (auto-filled)">
+            <input id="sellLng" type="number" step="any" placeholder="Longitude (auto-filled)">
+          </div>
+        </div>
         <div class="field"><label>Description &amp; Highlights</label><textarea id="sellDesc" placeholder="Describe architectural layout, amenities, road access, and legal clearances."></textarea></div>
       </div>
       <div>
@@ -286,24 +359,119 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
   </div>
 </section>
 
-<!-- LOGIN SECTION -->
+<!-- LOGIN / REGISTER SECTION -->
 <section id="login" class="page">
   <div class="panel" style="max-width:520px;margin:30px auto">
-    <h2>Welcome Back to DreamHome</h2>
-    <p class="muted">Sign in to manage listings, save favorites, and schedule property tours.</p>
-    <form onsubmit="demoLogin(event)">
-      <div class="field"><label>Email address</label><input id="loginEmail" type="email" required placeholder="you@example.com"></div>
-      <div class="field"><label>Password</label><input id="loginPassword" type="password" required placeholder="Enter password"></div>
-      <div class="field"><label>Quick Select Demo Accounts (College Evaluation)</label>
-        <div style="display:flex; gap:8px; margin-top:4px;">
-          <button type="button" class="btn light" onclick="fillLogin('seller@realestate.com','Password@123')">Seller</button>
-          <button type="button" class="btn light" onclick="fillLogin('buyer@realestate.com','Password@123')">Buyer</button>
-          <button type="button" class="btn light" onclick="fillLogin('admin@realestate.com','Password@123')">Admin</button>
+    <div style="display:flex; gap:8px; margin-bottom:16px;">
+      <button type="button" id="tabSignIn" class="btn blue" style="flex:1;" onclick="switchAuthTab('signin')">Sign In</button>
+      <button type="button" id="tabRegister" class="btn light" style="flex:1;" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+    <div id="signInPane">
+      <h2>Welcome Back to DreamHome</h2>
+      <p class="muted">Sign in to manage listings, save favorites, and schedule property tours.</p>
+      <form onsubmit="demoLogin(event)">
+        <div class="field"><label>Email address</label><input id="loginEmail" type="email" required placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label><input id="loginPassword" type="password" required placeholder="Enter password"></div>
+        <div class="field"><label>Quick Select Demo Accounts (College Evaluation)</label>
+          <div style="display:flex; gap:8px; margin-top:4px; flex-wrap:wrap;">
+            <button type="button" class="btn light" onclick="fillLogin('seller@realestate.com','Password@123')">Seller</button>
+            <button type="button" class="btn light" onclick="fillLogin('buyer@realestate.com','Password@123')">Buyer</button>
+            <button type="button" class="btn light" onclick="fillLogin('admin@realestate.com','Password@123')">Admin</button>
+          </div>
         </div>
+        <button class="btn blue" type="submit" id="loginBtn" style="margin-top:12px; width:100%;">Sign In</button>
+        <div style="text-align:right; margin-top:8px;">
+          <a href="javascript:void(0)" onclick="toggleForgotPane(true)" style="font-size:13px; color:var(--blue); font-weight:700;">Forgot Password (OTP)?</a>
+        </div>
+        <div id="loginStatus" style="margin-top:12px; font-weight:700;"></div>
+      </form>
+      <div id="forgotPane" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid var(--border);">
+        <h3 style="margin-top:0;">🔐 Reset Password via Email OTP</h3>
+        <div class="field"><label>Registered Email</label><input id="fpEmail" type="email" placeholder="you@example.com"></div>
+        <button type="button" class="btn light" onclick="sendResetOtp()">Send OTP</button>
+        <div id="fpStep2" style="display:none; margin-top:10px;">
+          <div class="field"><label>6-Digit OTP</label><input id="fpOtp" placeholder="Enter OTP"></div>
+          <div class="field"><label>New Password (min 6 chars)</label><input id="fpNewPass" type="password" placeholder="New password"></div>
+          <button type="button" class="btn blue" onclick="confirmResetOtp()">Verify &amp; Reset Password</button>
+        </div>
+        <div id="fpStatus" style="margin-top:8px; font-weight:700; font-size:13px;"></div>
       </div>
-      <button class="btn blue" type="submit" id="loginBtn" style="margin-top:12px; width:100%;">Sign In</button>
-      <div id="loginStatus" style="margin-top:12px; font-weight:700;"></div>
-    </form>
+    </div>
+    <div id="registerPane" style="display:none;">
+      <h2>Create Your DreamHome Account</h2>
+      <p class="muted">Register as a Buyer, Seller, Tenant, Property Owner, or Agent.</p>
+      <form onsubmit="registerUser(event)">
+        <div class="field"><label>Full Name</label><input id="regName" required placeholder="e.g. Aarav Sharma"></div>
+        <div class="field"><label>Email address</label><input id="regEmail" type="email" required placeholder="you@example.com"></div>
+        <div class="field"><label>Mobile Number</label><input id="regMobile" required placeholder="+91 98XXXXXXXX"></div>
+        <div class="field"><label>Account Role</label>
+          <select id="regRole">
+            <option value="BUYER">Buyer</option>
+            <option value="SELLER">Seller</option>
+            <option value="PROPERTY_OWNER">Property Owner</option>
+            <option value="TENANT">Tenant</option>
+            <option value="AGENT">RERA Agent</option>
+          </select>
+        </div>
+        <div class="field"><label>Password (min 8 chars)</label><input id="regPassword" type="password" minlength="8" required placeholder="Create strong password"></div>
+        <button class="btn blue" type="submit" id="regBtn" style="margin-top:12px; width:100%;">Create Account</button>
+        <div id="regStatus" style="margin-top:12px; font-weight:700;"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD SECTION -->
+<section id="dashboard" class="page">
+  <div class="section-head">
+    <div><h2>👤 My Dashboard &amp; Activity</h2><p class="muted" id="dashSubtitle">Manage your listings, saved shortlist, site visits, and approvals.</p></div>
+    <div id="dashActions"></div>
+  </div>
+  <div id="dashAdminQueue" class="panel" style="display:none; border-color:#fde68a; background:#fffbeb;"></div>
+  <div id="dashAdminVerifQueue" class="panel" style="display:none; border-color:#bae6fd; background:#f0f9ff;"></div>
+  <div id="dashAnalytics" class="panel" style="display:none;"></div>
+  <div class="panel">
+    <h3 style="margin-top:0;">🏠 My Property Listings</h3>
+    <div id="dashMyListings" class="muted">Sign in to view and manage your listings.</div>
+  </div>
+  <div class="panel">
+    <h3 style="margin-top:0;">🤝 Price Offers &amp; Negotiations</h3>
+    <div id="dashOffers" class="muted">Sign in to view or respond to price offers.</div>
+  </div>
+  <div class="panel" id="dashBulkCsvCard" style="display:none;">
+    <h3 style="margin-top:0;">📥 Bulk CSV Property Import</h3>
+    <p class="muted" style="margin-top:0;">Upload a CSV with headers: <code>title,categoryCode,purpose,price,city,address,propertyArea,bedrooms,bathrooms</code></p>
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <input id="bulkCsvFile" type="file" accept=".csv">
+      <button type="button" class="btn blue" onclick="importBulkCsv()">Import CSV Listings</button>
+      <span id="bulkCsvStatus" class="muted" style="font-weight:700;"></span>
+    </div>
+  </div>
+  <div class="two" style="grid-template-columns:1fr 1fr; gap:18px;">
+    <div class="panel">
+      <h3 style="margin-top:0;">📅 My Scheduled Site Visits</h3>
+      <div id="dashVisits" class="muted">No scheduled visits yet.</div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0;">❤️ Saved Shortlist</h3>
+      <div id="dashSaved" class="muted">No saved properties yet.</div>
+    </div>
+  </div>
+  <div class="two" style="grid-template-columns:1fr 1fr; gap:18px;">
+    <div class="panel">
+      <h3 style="margin-top:0;">💬 Property Inquiries</h3>
+      <div id="dashInquiries" class="muted">Sign in to view your inquiries.</div>
+    </div>
+    <div class="panel">
+      <h3 style="margin-top:0;">🪪 Owner KYC Verification</h3>
+      <form onsubmit="submitKycVerification(event)">
+        <div class="field"><label>Document Type</label><select id="kycType"><option value="AADHAAR">Aadhaar Card</option><option value="PAN">PAN Card</option><option value="PASSPORT">Passport</option><option value="RERA_CERT">RERA Certificate</option></select></div>
+        <div class="field"><label>Document Number</label><input id="kycNum" required placeholder="e.g. XXXX-XXXX-1234"></div>
+        <div class="field"><label>Property Address (optional)</label><input id="kycAddr" placeholder="Address for verification"></div>
+        <button class="btn blue" type="submit">Submit for Verification</button>
+        <div id="kycStatus" style="margin-top:8px; font-weight:700; font-size:13px;"></div>
+      </form>
+    </div>
   </div>
 </section>
 </main>
@@ -333,19 +501,54 @@ footer{background:var(--navy);color:#e8eef4;padding:32px 20px;text-align:center;
 <script>
 let properties = [];
 let currentUser = null;
+let googleMapsApiKey = '';
+let userGeo = null;
+let myBookedVisits = JSON.parse(localStorage.getItem('dh_visits') || '[]');
 let savedIds = JSON.parse(localStorage.getItem('dh_saved') || '[]');
 let compareIds = [];
 let activeSmartTag = 'all';
 
 const money = n => "₹" + Number(n).toLocaleString("en-IN");
+const has3dModel = p => Boolean(p && p.model3dUrl && String(p.model3dUrl).trim().length > 0);
+
+function showToast(msg, isError) {
+  let t = document.getElementById('dhToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'dhToast';
+    t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:200;padding:12px 18px;border-radius:10px;color:#fff;font-weight:700;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.2);transition:opacity 0.25s;';
+    document.body.appendChild(t);
+  }
+  t.style.background = isError ? '#dc2626' : '#0f172a';
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.opacity = '0'; }, 3200);
+}
+
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
 
 function toggleSave(id, ev) {
   if (ev) ev.stopPropagation();
-  if (savedIds.includes(id)) savedIds = savedIds.filter(x => x !== id);
-  else savedIds.push(id);
+  const adding = !savedIds.includes(id);
+  if (adding) savedIds.push(id);
+  else savedIds = savedIds.filter(x => x !== id);
   localStorage.setItem('dh_saved', JSON.stringify(savedIds));
   const sc = document.getElementById('savedCount');
   if (sc) sc.textContent = savedIds.length;
+  if (currentUser) {
+    fetch('/api/favorites/' + (adding ? 'add' : 'remove'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ propertyId: id })
+    }).catch(() => {});
+  }
+  showToast(adding ? '❤️ Saved to shortlist' : 'Removed from shortlist');
   render();
 }
 
@@ -378,7 +581,7 @@ function openCompareModal() {
     ['Area', ...items.map(p => p.area)],
     ['Config', ...items.map(p => (p.beds ? p.beds + ' BHK' : 'Custom') + (p.baths ? ' · ' + p.baths + ' Baths' : ''))],
     ['Address', ...items.map(p => p.address)],
-    ['3D Model', ...items.map(p => '<a class="btn light" target="_blank" href="property-3d-view.html?id=' + p.id + '">🎮 Open 3D</a>')]
+    ['3D Model', ...items.map(p => has3dModel(p) ? '<a class="btn light" target="_blank" href="property-3d-view.html?id=' + p.id + '">🎮 Open 3D</a>' : '<span class="muted">No 3D Model</span>')]
   ];
   document.getElementById('compareBody').innerHTML = `<table style="width:100%; border-collapse:collapse; font-size:13px;">${rows.map(r => `<tr>${r.map((c, idx) => `<td style="padding:10px; border-bottom:1px solid #e2e8f0; ${idx === 0 ? 'font-weight:700;background:#f8fafc;width:140px;' : ''}">${c}</td>`).join('')}</tr>`).join('')}</table>`;
   document.getElementById('compareModal').style.display = 'block';
@@ -412,7 +615,7 @@ function card(p) {
       ${p.videoUrl ? `<video src="${p.videoUrl}" muted loop playsinline preload="none" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 0.3s; pointer-events:none;"></video>` : ''}
       <div style="position:absolute; top:10px; right:10px; display:flex; gap:5px; z-index:2;">
         ${p.videoUrl ? '<span style="background:rgba(15,23,42,0.88); color:#fff; padding:4px 8px; border-radius:14px; font-size:11px; font-weight:700;">🎬 Video</span>' : ''}
-        <span class="tag-3d">🎮 3D</span>
+        ${has3dModel(p) ? '<span class="tag-3d">🎮 3D</span>' : ''}
         <span style="background:rgba(15,23,42,0.85); color:#a7f3d0; padding:4px 8px; border-radius:14px; font-size:11px; font-weight:700;">📍 Map</span>
       </div>
       <button onclick="toggleSave(${p.id}, event)" title="Save to Shortlist" style="position:absolute; top:10px; left:10px; z-index:2; border:none; border-radius:50%; width:32px; height:32px; cursor:pointer; background:rgba(255,255,255,0.92); font-size:15px;">${isSaved ? '❤️' : '🤍'}</button>
@@ -423,11 +626,11 @@ function card(p) {
         <span class="muted" style="font-size:12px; font-weight:700; color:var(--blue);">${p.state || 'Karnataka'}</span>
       </div>
       <h3>${p.title}</h3>
-      <p class="muted" style="margin:4px 0 8px;">📍 ${p.locality ? p.locality + ', ' + p.city : p.location}</p>
+      <p class="muted" style="margin:4px 0 8px;">📍 ${p.locality ? p.locality + ', ' + p.city : p.location}${userGeo && p.lat && p.lng ? (' · <b>' + haversineKm(userGeo.lat, userGeo.lng, p.lat, p.lng).toFixed(1) + ' km</b>') : ''}</p>
       <div class="price">${money(p.price)} ${isRent ? '<small>/ month</small>' : ''}</div>
       <p class="muted">${p.beds ? p.beds + ' beds · ' : ''}${p.baths ? p.baths + ' baths · ' : ''}${p.area}${extraSpec}</p>
       <div style="display:flex; gap:8px; margin-top:10px;">
-        <button class="btn blue" style="flex:1;" onclick="openProperty(${p.id})">Explore Details &amp; 3D</button>
+        <button class="btn blue" style="flex:1;" onclick="openProperty(${p.id})">${has3dModel(p) ? 'Explore Details &amp; 3D' : 'Explore Details &amp; Map'}</button>
         <button class="btn light" style="padding:8px 10px; ${isCmp ? 'background:#059669;color:#fff;' : ''}" onclick="toggleCompare(${p.id}, event)">${isCmp ? '✓ Added' : '⚖️'}</button>
       </div>
     </div>
@@ -474,6 +677,7 @@ async function loadPropertiesFromBackend() {
           baths: p.bathrooms || 0,
           area: p.propertyArea + ' ' + (p.areaUnit || 'sq. ft.'),
           img: p.primaryImageUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80',
+          images: (Array.isArray(p.images) && p.images.length) ? p.images : [p.primaryImageUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80'],
           videoUrl: p.videoUrl || '',
           videoLabel: p.videoLabel || 'Property Video Tour',
           soilType: p.soilType || '',
@@ -487,7 +691,12 @@ async function loadPropertiesFromBackend() {
           amenities: p.amenities && p.amenities.length ? p.amenities : ['Covered Parking', 'Water Supply', '24x7 Security', 'Verified Clear Title'],
           model3dUrl: p.model3dUrl,
           ownerName: p.ownerName,
-          ownerPhone: p.ownerPhone
+          ownerPhone: p.ownerPhone,
+          estMaintenance: p.estMaintenance || 0,
+          estRegistration: p.estRegistration || 0,
+          estRegistrationConcession: p.estRegistrationConcession || 0,
+          averageRating: p.averageRating || 4.8,
+          reviewCount: p.reviewCount || 0
         };
       });
     }
@@ -524,6 +733,9 @@ function renderBuy() {
   let city = (document.getElementById('buyCity')?.value || '').toLowerCase().trim();
   let t = (document.getElementById('buyType')?.value || '').toLowerCase().trim();
   let s = document.getElementById('buySort')?.value || '';
+  let maxKm = Number(document.getElementById('buyRadius')?.value || 0);
+  let minBeds = Number(document.getElementById('buyBeds')?.value || 0);
+  let maxPrice = Number(document.getElementById('buyMaxPrice')?.value || 0);
 
   let a = properties.filter(p => {
     const matchesCity = !city || (p.city && p.city.toLowerCase().includes(city)) || (p.state && p.state.toLowerCase().includes(city));
@@ -535,11 +747,15 @@ function renderBuy() {
     else if (activeSmartTag === 'pool') matchesTag = txt.includes('pool');
     else if (activeSmartTag === 'under150') matchesTag = p.price <= 15000000;
     else if (activeSmartTag === 'saved') matchesTag = savedIds.includes(p.id);
-    return matchesCity && matchesType && matchesQuery && matchesTag;
+    const matchesRadius = !maxKm || !userGeo || (p.lat && p.lng && haversineKm(userGeo.lat, userGeo.lng, p.lat, p.lng) <= maxKm);
+    const matchesBeds = !minBeds || (p.beds >= minBeds);
+    const matchesPrice = !maxPrice || (p.price <= maxPrice);
+    return matchesCity && matchesType && matchesQuery && matchesTag && matchesRadius && matchesBeds && matchesPrice;
   });
 
   if (s === 'low') a.sort((x, y) => x.price - y.price);
   if (s === 'high') a.sort((x, y) => y.price - x.price);
+  if (maxKm && userGeo && !s) a.sort((x, y) => haversineKm(userGeo.lat, userGeo.lng, x.lat, x.lng) - haversineKm(userGeo.lat, userGeo.lng, y.lat, y.lng));
 
   const container = document.getElementById('buyCards');
   if (container) {
@@ -547,13 +763,35 @@ function renderBuy() {
   }
 }
 
-function showPage(id, btn) {
+function showPage(id, btn, skipHash) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   const target = document.getElementById(id);
   if (target) target.classList.add('active');
   document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
   if (btn) btn.classList.add('active');
+  if (id === 'sell') {
+    initSellMapPicker();
+    const notice = document.getElementById('sellAuthNotice');
+    if (notice) notice.style.display = currentUser ? 'none' : 'block';
+  }
+  if (!skipHash && id !== 'property') history.replaceState(null, '', '#' + id);
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function applyNearMeFilter() {
+  const r = document.getElementById('buyRadius')?.value;
+  if (!r) { renderBuy(); return; }
+  if (userGeo) { renderBuy(); return; }
+  if (!navigator.geolocation) { showToast('Geolocation not supported', true); return; }
+  showToast('Getting your GPS location...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    userGeo = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+    showToast('Filtering properties within ' + r + ' km');
+    renderBuy();
+  }, () => {
+    showToast('Location permission denied', true);
+    document.getElementById('buyRadius').value = '';
+  });
 }
 
 function searchFromHome() {
@@ -591,11 +829,14 @@ function openProperty(id) {
   let p = properties.find(x => x.id === id);
   if (!p) return;
   const isRent = p.mode === 'rent' || p.mode === 'lease';
+  const show3d = has3dModel(p);
   const previewUrl = 'property-3d-view.html?id=' + p.id;
   const lat = Number(p.lat || 12.3375);
   const lng = Number(p.lng || 76.6182);
   // Pure lat,lng query guarantees Google Maps always pins the exact property coordinates instead of failing on fictional street numbers
-  const mapEmbedUrl = 'https://maps.google.com/maps?q=' + lat + ',' + lng + '&hl=en&z=16&output=embed';
+  const mapEmbedUrl = googleMapsApiKey
+    ? ('https://www.google.com/maps/embed/v1/place?key=' + encodeURIComponent(googleMapsApiKey) + '&q=' + lat + ',' + lng + '&zoom=17')
+    : ('https://maps.google.com/maps?q=' + lat + ',' + lng + '&t=m&z=17&ie=UTF8&iwloc=B&output=embed');
   const gmapsDirectUrl = 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng;
   const directionsUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng;
   const transitScore = 82 + (p.id % 15);
@@ -605,7 +846,8 @@ function openProperty(id) {
   document.getElementById('propertyDetail').innerHTML = `
     <div class="two">
       <div>
-        <img class="details-img" src="${p.img}" alt="${p.title}">
+        <img id="propMainImg" class="details-img" src="${p.img}" alt="${p.title}">
+        ${(p.images && p.images.length > 1) ? `<div style="display:flex; gap:8px; margin-top:8px; overflow-x:auto;">${p.images.map((im, idx) => `<img src="${im}" onclick="document.getElementById('propMainImg').src='${im}'" style="width:84px; height:58px; object-fit:cover; border-radius:8px; cursor:pointer; border:2px solid ${idx===0 ? 'var(--blue)' : 'var(--border)'};">`).join('')}</div>` : ''}
 
         ${p.videoUrl ? `
         <div class="panel" style="margin-top:18px; background:#0f172a; color:#fff; border:1px solid #1e293b;">
@@ -614,7 +856,7 @@ function openProperty(id) {
             <span class="tag" style="background:#065f46; color:#a7f3d0;">Veo MP4 Tour</span>
           </div>
           <video src="${p.videoUrl}" controls playsinline poster="${p.img}" style="width:100%; border-radius:10px; max-height:320px; background:#000;"></video>
-        </div>` : `
+        </div>` : (show3d ? `
         <div class="panel" style="margin-top:18px; background:#0f172a; color:#fff; border:1px solid #1e293b;">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <h3 style="margin:0; color:#fff;">🛸 Generating Drone Flyover...</h3>
@@ -624,7 +866,7 @@ function openProperty(id) {
             Custom Veo drone MP4 for <b>${p.title}</b> is queued. Meanwhile, explore the interactive 3D layout on the right (no unrelated stock video shown).
           </p>
           <a href="${previewUrl}" target="_blank" class="btn blue" style="padding:8px 14px; font-size:12.5px;">🎮 Open Interactive 3D ${p.type} Canvas</a>
-        </div>`}
+        </div>` : '')}
 
         <h2 style="margin:16px 0 8px;">${p.title}</h2>
         <p class="muted" style="font-size:15px; margin-bottom:12px;">📍 <b>${p.fullAddress}</b></p>
@@ -678,8 +920,9 @@ function openProperty(id) {
         <div class="panel" style="margin-top:24px; background:#fff; border:1px solid var(--border);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
             <h3 style="margin:0;">📍 Exact Location on Google Maps</h3>
-            <div style="display:flex; gap:6px; align-items:center;">
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <button type="button" class="btn blue" style="padding:5px 10px; font-size:12px;" onclick="switchPropMap('gmaps', ${lat}, ${lng}, '${p.title.replace(/'/g, '')}', '${p.fullAddress.replace(/'/g, '')}')">🗺️ Google Maps</button>
+              <button type="button" class="btn light" style="padding:5px 10px; font-size:12px;" onclick="switchPropMap('street', ${lat}, ${lng}, '${p.title.replace(/'/g, '')}', '${p.fullAddress.replace(/'/g, '')}')">📍 Street Pin</button>
               <button type="button" class="btn light" style="padding:5px 10px; font-size:12px;" onclick="switchPropMap('sat', ${lat}, ${lng}, '${p.title.replace(/'/g, '')}', '${p.fullAddress.replace(/'/g, '')}')">🛰️ Satellite Pin</button>
               <span class="tag">GPS: ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E</span>
             </div>
@@ -692,23 +935,38 @@ function openProperty(id) {
           <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; align-items:center;">
             <a href="${gmapsDirectUrl}" target="_blank" class="btn blue">🗺️ Open in Google Maps App</a>
             <a href="${directionsUrl}" target="_blank" class="btn light">🚗 Get Driving Directions</a>
+            <button type="button" class="btn light" onclick="loadNearbyAmenities(${lat}, ${lng}, '${p.title.replace(/'/g, '')}', '${p.fullAddress.replace(/'/g, '')}')">🏥 Nearby Amenities (2 km)</button>
             <span class="muted" style="font-size:13px; margin-left:auto;">${p.address}</span>
           </div>
+          <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+            <input id="commuteDest" placeholder="Enter workplace/school to estimate commute..." style="flex:1; min-width:200px; padding:8px 10px; border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px;">
+            <button type="button" class="btn light" style="padding:8px 12px; font-size:12.5px;" onclick="calcCommuteTo(${lat}, ${lng})">🚗 Estimate Commute</button>
+          </div>
+          <div id="commuteResult" class="muted" style="margin-top:8px; font-size:13px;"></div>
+          <div id="nearbyAmenitiesList" class="muted" style="margin-top:8px; font-size:13px;"></div>
         </div>
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
           <button class="btn blue" onclick="bookSiteVisit(${p.id})">📅 Schedule Site Visit</button>
-          <a href="${previewUrl}" target="_blank" class="btn light">🚀 Launch Fullscreen 3D Studio</a>
+          <button class="btn light" onclick="openBookModal(${p.id})">💳 ${isRent ? 'Apply for Rent' : 'Reserve / Book'}</button>
+          <button class="btn light" onclick="openOfferModal(${p.id})">🤝 Make an Offer</button>
+          ${show3d ? `<a href="${previewUrl}" target="_blank" class="btn light">🚀 Launch Fullscreen 3D Studio</a>` : ''}
           <button class="btn black" onclick="window.print()">📄 Print Brochure</button>
         </div>
       </div>
 
       <div>
+        ${show3d ? `
         <h3>Interactive 3D Property Model</h3>
         <p class="muted" style="margin-top:-6px; margin-bottom:10px;">Drag to rotate 360° · Scroll to zoom · Day, Sunset &amp; Night Lighting</p>
         <div class="viewer" style="height:440px;">
           <iframe src="${previewUrl}" title="3D Property Viewer"></iframe>
-        </div>
+        </div>` : `
+        <div class="panel" style="margin-top:0; background:#f8fafc; border:1px dashed #cbd5e1; text-align:center; padding:32px 20px;">
+          <div style="font-size:32px; margin-bottom:8px;">🏠</div>
+          <h3 style="margin:0 0 6px;">No 3D Model Available</h3>
+          <p class="muted" style="margin:0;">This property does not have an uploaded 3D architectural model. Use the photo gallery and exact Google Maps pin on the left to inspect the property.</p>
+        </div>`}
         
         <div class="panel" style="margin-top:20px;">
           <h3>Seller &amp; Verification Details</h3>
@@ -719,6 +977,14 @@ function openProperty(id) {
             <a href="tel:${(p.ownerPhone || '9845040004').replace(/[^0-9]/g,'')}" class="btn light">📞 Call Owner</a>
             <a href="https://wa.me/${(p.ownerPhone || '919845040004').replace(/[^0-9]/g,'')}?text=Hi%2C+I+am+interested+in+inspecting+${encodeURIComponent(p.title)}" target="_blank" class="btn blue">💬 WhatsApp</a>
           </div>
+          <form onsubmit="sendPropertyInquiry(event, ${p.id})" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <label style="font-size:12px; font-weight:700; display:block; margin-bottom:6px;">📩 Send Direct Inquiry to Owner</label>
+            <div style="display:flex; gap:6px;">
+              <input id="inqMsgInput" required placeholder="Ask about availability, price, or documents..." style="flex:1; padding:8px; border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px;">
+              <button class="btn blue" type="submit" style="padding:8px 12px; font-size:12px;">Send</button>
+            </div>
+            <div id="inqStatusMsg" style="font-size:12px; margin-top:6px; font-weight:700;"></div>
+          </form>
         </div>
         
         <div class="panel">
@@ -744,20 +1010,54 @@ function openProperty(id) {
         </div>` : ''}
 
         <div class="panel">
-          <h3>Legal &amp; Architecture Documents</h3>
+          <h3>📈 5-Year Locality Price Appreciation</h3>
+          ${(() => {
+            const yrs = [2022, 2023, 2024, 2025, 2026];
+            const factors = [0.74, 0.81, 0.88, 0.94, 1.0];
+            return '<div style="display:flex; align-items:flex-end; gap:10px; height:96px; padding-top:8px;">' + yrs.map((y, idx) => {
+              const h = Math.round(factors[idx] * 76);
+              const val = Math.round(p.price * factors[idx]);
+              return `<div style="flex:1; text-align:center;"><div style="height:${h}px; background:linear-gradient(180deg,#10b981,#059669); border-radius:6px 6px 0 0;" title="${money(val)}"></div><div style="font-size:11px; font-weight:700; margin-top:4px;">${y}</div></div>`;
+            }).join('') + '</div>';
+          })()}
+          <p class="muted" style="margin:6px 0 0; font-size:12px;">Est. +7.8% CAGR in ${p.city} (${p.locality || p.city})</p>
+        </div>
+
+        <div class="panel">
+          <h3>Legal &amp; Registration Cost Breakdown</h3>
           <p class="muted" style="line-height:1.7;">
             ✓ RERA Approved Sanctioned Layout<br>
-            ✓ Architectural Floor Elevation &amp; 3D Plan<br>
-            ✓ 100% Clear Encumbrance Certificate verified on Java Backend Store.
+            ✓ Est. Annual Maintenance: <b>${money(Math.round(p.estMaintenance || 0))}</b><br>
+            ${!isRent ? `✓ Est. Stamp Duty &amp; Registration: <b>${money(Math.round(p.estRegistration || 0))}</b><br>✓ Women / Joint Concession Est.: <b>${money(Math.round(p.estRegistrationConcession || 0))}</b>` : '✓ Standard 11-Month Leave &amp; License Agreement'}
           </p>
+        </div>
+
+        <div class="panel">
+          <h3>⭐ Reviews &amp; Ratings (${Number(p.averageRating || 4.8).toFixed(1)}/5)</h3>
+          <div id="propReviewsBox" class="muted" style="font-size:13px; margin-bottom:10px;">Loading reviews...</div>
+          <form onsubmit="submitPropertyReview(event, ${p.id})" style="padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <select id="revRating" style="padding:7px; border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px;">
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="3">★★★☆☆ (3)</option>
+                <option value="2">★★☆☆☆ (2)</option>
+                <option value="1">★☆☆☆☆ (1)</option>
+              </select>
+              <input id="revComment" required placeholder="Write a review..." style="flex:1; padding:7px; border:1px solid var(--border); border-radius:8px; font:inherit; font-size:13px;">
+            </div>
+            <button class="btn light" type="submit" style="width:100%; padding:7px; font-size:12.5px;">Post Review</button>
+          </form>
         </div>
       </div>
     </div>
   `;
   if (!isRent) calcEmi(p.price);
+  loadPropertyReviews(p.id);
   const sc = document.getElementById('savedCount');
   if (sc) sc.textContent = savedIds.length;
-  showPage('property');
+  history.replaceState(null, '', '#property-' + p.id);
+  showPage('property', null, true);
 }
 
 let activeVisitPropId = null;
@@ -769,7 +1069,7 @@ function bookSiteVisit(id) {
   document.getElementById('visitStatusMsg').textContent = '';
   document.getElementById('visitModal').style.display = 'block';
 }
-function submitSiteVisit(e) {
+async function submitSiteVisit(e) {
   e.preventDefault();
   const name = document.getElementById('visitName').value.trim();
   const phone = document.getElementById('visitPhone').value.trim();
@@ -777,9 +1077,30 @@ function submitSiteVisit(e) {
   const slot = document.getElementById('visitSlot').value;
   const mode = document.getElementById('visitMode').value;
   const msg = document.getElementById('visitStatusMsg');
+  const p = properties.find(x => x.id === activeVisitPropId);
+
+  if (currentUser) {
+    try {
+      await fetch('/api/appointments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          propertyId: activeVisitPropId,
+          visitDate: date,
+          visitTime: slot.startsWith('10') ? '10:30:00' : (slot.startsWith('02') ? '14:30:00' : '17:00:00'),
+          contactNumber: phone,
+          notes: mode + ' (' + name + ')'
+        })
+      });
+    } catch (err) {}
+  }
+  myBookedVisits.unshift({ propertyId: activeVisitPropId, title: p ? p.title : ('Property #' + activeVisitPropId), date, slot, mode, name, phone });
+  localStorage.setItem('dh_visits', JSON.stringify(myBookedVisits.slice(0, 20)));
   msg.style.color = '#059669';
-  msg.textContent = '✓ Confirmed! ' + mode + ' scheduled for ' + name + ' on ' + date + ' (' + slot + '). SMS sent to ' + phone + '.';
-  setTimeout(() => { document.getElementById('visitModal').style.display = 'none'; }, 2400);
+  msg.textContent = '✓ Confirmed! ' + mode + ' scheduled for ' + name + ' on ' + date + ' (' + slot + ').';
+  showToast('📅 Site visit scheduled!');
+  setTimeout(() => { document.getElementById('visitModal').style.display = 'none'; }, 1800);
 }
 
 let selectedPhotoBase64 = '';
@@ -840,10 +1161,20 @@ async function submitListing(e) {
   const bathrooms = document.getElementById('sellBaths').value || '3';
   const propertyArea = document.getElementById('sellArea').value || '1800';
   const photoUrlInput = document.getElementById('sellPhotoUrl') ? document.getElementById('sellPhotoUrl').value.trim() : '';
+  let latitude = parseFloat(document.getElementById('sellLat')?.value || '');
+  let longitude = parseFloat(document.getElementById('sellLng')?.value || '');
 
   btn.disabled = true;
   status.style.color = 'var(--blue)';
-  status.textContent = 'Publishing listing to backend data store...';
+  status.textContent = 'Resolving exact location & publishing listing...';
+
+  if (isNaN(latitude) || isNaN(longitude) || latitude === 0 || longitude === 0) {
+    const geo = await geocodeQuery(address + ', ' + city + ', India');
+    if (geo) {
+      latitude = geo.lat;
+      longitude = geo.lng;
+    }
+  }
 
   try {
     const payload = {
@@ -857,6 +1188,8 @@ async function submitListing(e) {
       bedrooms,
       bathrooms,
       propertyArea,
+      latitude: !isNaN(latitude) && latitude !== 0 ? latitude : undefined,
+      longitude: !isNaN(longitude) && longitude !== 0 ? longitude : undefined,
       photoData: selectedPhotoBase64,
       primaryImageUrl: photoUrlInput,
       model3dData: selectedModelBase64,
@@ -883,6 +1216,9 @@ async function submitListing(e) {
     clearPropertyPhoto();
     if (document.getElementById('sellPhotoUrl')) document.getElementById('sellPhotoUrl').value = '';
     if (document.getElementById('sellModelFile')) document.getElementById('sellModelFile').value = '';
+    if (document.getElementById('sellLat')) document.getElementById('sellLat').value = '';
+    if (document.getElementById('sellLng')) document.getElementById('sellLng').value = '';
+    if (document.getElementById('sellGeoStatus')) document.getElementById('sellGeoStatus').textContent = '';
     selectedModelBase64 = '';
     selectedModelFileName = '';
 
@@ -930,8 +1266,9 @@ async function demoLogin(e) {
     currentUser = json.data;
     status.style.color = 'var(--blue)';
     status.textContent = '✓ Logged in as ' + currentUser.fullName + ' (' + currentUser.role + ')';
-    document.getElementById('navLoginBtn').outerHTML = '<span class="user-pill">👤 ' + currentUser.fullName.split(' ')[0] + ' (' + currentUser.role + ')</span>';
-    setTimeout(() => showPage('home', document.querySelectorAll('nav button')[0]), 1200);
+    updateNavForUser();
+    showToast('Welcome back, ' + currentUser.fullName.split(' ')[0] + '!');
+    setTimeout(() => showPage('home', document.querySelectorAll('nav button')[0]), 900);
   } catch (err) {
     status.style.color = '#dc2626';
     status.textContent = 'Error: ' + err.message;
@@ -940,8 +1277,800 @@ async function demoLogin(e) {
   }
 }
 
+function switchAuthTab(tab) {
+  document.getElementById('signInPane').style.display = tab === 'signin' ? 'block' : 'none';
+  document.getElementById('registerPane').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tabSignIn').className = tab === 'signin' ? 'btn blue' : 'btn light';
+  document.getElementById('tabRegister').className = tab === 'register' ? 'btn blue' : 'btn light';
+}
+
+async function registerUser(e) {
+  e.preventDefault();
+  const status = document.getElementById('regStatus');
+  const btn = document.getElementById('regBtn');
+  btn.disabled = true;
+  status.style.color = 'var(--blue)';
+  status.textContent = 'Creating account...';
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        fullName: document.getElementById('regName').value.trim(),
+        email: document.getElementById('regEmail').value.trim(),
+        mobile: document.getElementById('regMobile').value.trim(),
+        role: document.getElementById('regRole').value,
+        password: document.getElementById('regPassword').value
+      })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message || 'Registration failed');
+    currentUser = json.data;
+    status.style.color = '#059669';
+    status.textContent = '✓ Account created! Signed in as ' + currentUser.fullName;
+    updateNavForUser();
+    showToast('🎉 Account created!');
+    setTimeout(() => showPage('home', document.querySelectorAll('nav button')[0]), 1000);
+  } catch (err) {
+    status.style.color = '#dc2626';
+    status.textContent = 'Error: ' + err.message;
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function updateNavForUser() {
+  const el = document.getElementById('navLoginBtn');
+  if (el && currentUser) {
+    el.outerHTML = '<span id="navUserPill" class="user-pill">👤 ' + currentUser.fullName.split(' ')[0] + ' (' + currentUser.role + ') <button onclick="logoutUser()" title="Sign Out" style="border:0;background:transparent;cursor:pointer;color:#dc2626;font-weight:800;margin-left:4px;">✕</button></span>';
+  }
+  const notice = document.getElementById('sellAuthNotice');
+  if (notice) notice.style.display = currentUser ? 'none' : 'block';
+  if (currentUser) connectSseEvents();
+}
+
+let sseSource = null;
+function connectSseEvents() {
+  if (sseSource || typeof EventSource === 'undefined') return;
+  try {
+    sseSource = new EventSource('/api/events');
+    sseSource.addEventListener('audit_event', ev => {
+      try {
+        const d = JSON.parse(ev.data);
+        if (d && d.details) showToast('🔔 ' + d.details);
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
+function toggleForgotPane(show) {
+  const p = document.getElementById('forgotPane');
+  if (p) p.style.display = show ? 'block' : 'none';
+}
+
+async function sendResetOtp() {
+  const email = document.getElementById('fpEmail').value.trim();
+  const st = document.getElementById('fpStatus');
+  if (!email) { st.textContent = 'Enter your email first.'; return; }
+  st.style.color = 'var(--blue)';
+  st.textContent = 'Sending OTP...';
+  try {
+    const res = await fetch('/api/auth/forgot-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    st.style.color = '#059669';
+    st.textContent = json.message || 'OTP sent! Check your email.';
+    document.getElementById('fpStep2').style.display = 'block';
+  } catch (err) {
+    st.style.color = '#dc2626';
+    st.textContent = err.message;
+  }
+}
+
+async function confirmResetOtp() {
+  const email = document.getElementById('fpEmail').value.trim();
+  const otp = document.getElementById('fpOtp').value.trim();
+  const newPassword = document.getElementById('fpNewPass').value;
+  const st = document.getElementById('fpStatus');
+  try {
+    const vRes = await fetch('/api/auth/verify-otp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, otp })
+    });
+    const vJson = await vRes.json();
+    if (!vRes.ok || vJson.status === 'error') throw new Error(vJson.message);
+    const resetToken = vJson.data && vJson.data.resetToken;
+    const rRes = await fetch('/api/auth/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, resetToken, newPassword })
+    });
+    const rJson = await rRes.json();
+    if (!rRes.ok || rJson.status === 'error') throw new Error(rJson.message);
+    st.style.color = '#059669';
+    st.textContent = '✓ Password updated! You can now sign in.';
+    showToast('✓ Password reset complete');
+  } catch (err) {
+    st.style.color = '#dc2626';
+    st.textContent = err.message;
+  }
+}
+
+async function loadPropertyReviews(pid) {
+  const box = document.getElementById('propReviewsBox');
+  if (!box) return;
+  try {
+    const res = await fetch('/api/reviews?propertyId=' + pid);
+    const json = await res.json();
+    const list = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+    box.innerHTML = list.length ? list.map(r => `
+      <div style="padding:6px 0; border-bottom:1px solid var(--border);">
+        <b>${r.userName || 'Verified User'}</b> · <span style="color:#d97706;">${'★'.repeat(r.rating || 5)}</span><br>
+        <span>${r.comment}</span>
+      </div>`).join('') : '<span class="muted">No reviews yet. Be the first to review!</span>';
+  } catch (e) { box.textContent = 'Could not load reviews.'; }
+}
+
+async function submitPropertyReview(e, pid) {
+  e.preventDefault();
+  if (!currentUser) { showToast('Please sign in to post a review', true); return; }
+  const rating = document.getElementById('revRating').value;
+  const comment = document.getElementById('revComment').value.trim();
+  try {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ propertyId: pid, rating, comment })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    document.getElementById('revComment').value = '';
+    showToast('⭐ Review posted!');
+    await loadPropertyReviews(pid);
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function sendPropertyInquiry(e, pid) {
+  e.preventDefault();
+  const st = document.getElementById('inqStatusMsg');
+  if (!currentUser) {
+    st.style.color = '#dc2626';
+    st.textContent = 'Please sign in first to send an inquiry.';
+    return;
+  }
+  const message = document.getElementById('inqMsgInput').value.trim();
+  try {
+    const res = await fetch('/api/inquiries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ propertyId: pid, message })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    document.getElementById('inqMsgInput').value = '';
+    st.style.color = '#059669';
+    st.textContent = '✓ Inquiry sent to owner!';
+    showToast('📩 Inquiry sent!');
+  } catch (err) {
+    st.style.color = '#dc2626';
+    st.textContent = err.message;
+  }
+}
+
+async function logoutUser() {
+  try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch (e) {}
+  currentUser = null;
+  const pill = document.getElementById('navUserPill');
+  if (pill) pill.outerHTML = '<button id="navLoginBtn" onclick="showPage(\'login\',this)">Login</button>';
+  showToast('Signed out');
+  showPage('home', document.querySelectorAll('nav button')[0]);
+}
+
+async function restoreSession() {
+  try {
+    const res = await fetch('/api/auth/me', { credentials: 'include' });
+    const json = await res.json();
+    if (res.ok && json.status === 'success' && json.data) {
+      currentUser = json.data;
+      updateNavForUser();
+    }
+  } catch (e) {}
+}
+
+async function openDashboard(btn) {
+  showPage('dashboard', btn);
+  await renderDashboard();
+}
+
+async function renderDashboard() {
+  const sub = document.getElementById('dashSubtitle');
+  const myBox = document.getElementById('dashMyListings');
+  const adminBox = document.getElementById('dashAdminQueue');
+  const visitsBox = document.getElementById('dashVisits');
+  const savedBox = document.getElementById('dashSaved');
+
+  if (currentUser) {
+    sub.textContent = 'Signed in as ' + currentUser.fullName + ' (' + currentUser.role + ')';
+    try {
+      const res = await fetch('/api/properties/my', { credentials: 'include' });
+      const json = await res.json();
+      const mine = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+      myBox.innerHTML = mine.length ? mine.map(p => `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 0; border-bottom:1px solid var(--border);">
+          <div>
+            <b>${p.title}</b> <span class="tag">${p.listingStatus || 'AVAILABLE'}</span> <span class="tag">${p.approvalStatus || 'APPROVED'}</span><br>
+            <span class="muted">${p.city} · ${money(p.price)} · ${p.model3dUrl ? '🎮 3D Attached' : 'No 3D Model'}</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn light" style="padding:6px 10px; font-size:12px;" onclick="openProperty(${p.propertyId})">View</button>
+            <button class="btn light" style="padding:6px 10px; font-size:12px;" onclick="openEditListingModal(${p.propertyId})">✏️ Edit</button>
+            <button class="btn black" style="padding:6px 10px; font-size:12px;" onclick="deleteMyListing(${p.propertyId})">🗑️ Delete</button>
+          </div>
+        </div>`).join('') : '<p class="muted">You have not created any listings yet.</p>';
+
+      const analyticsBox = document.getElementById('dashAnalytics');
+      if (analyticsBox) {
+        const totalViews = mine.reduce((acc, x) => acc + (Number(x.viewsCount) || 0), 0);
+        const avgRat = mine.length ? (mine.reduce((acc, x) => acc + (Number(x.averageRating) || 4.8), 0) / mine.length).toFixed(1) : '—';
+        analyticsBox.style.display = 'block';
+        analyticsBox.innerHTML = `<h3 style="margin-top:0;">📈 Seller Performance Analytics</h3>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+            <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);"><b>My Listings</b><br><span style="font-size:20px; font-weight:800; color:var(--blue);">${mine.length}</span></div>
+            <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);"><b>Total Views</b><br><span style="font-size:20px; font-weight:800; color:var(--blue);">${totalViews}</span></div>
+            <div style="background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);"><b>Avg Rating</b><br><span style="font-size:20px; font-weight:800; color:var(--blue);">${avgRat} ★</span></div>
+          </div>`;
+      }
+      const csvCard = document.getElementById('dashBulkCsvCard');
+      if (csvCard) csvCard.style.display = 'block';
+
+      const offersBox = document.getElementById('dashOffers');
+      if (offersBox) {
+        try {
+          const oRes = await fetch('/api/offers', { credentials: 'include' });
+          const oJson = await oRes.json();
+          const offs = (oJson.status === 'success' && Array.isArray(oJson.data)) ? oJson.data : [];
+          offersBox.innerHTML = offs.length ? offs.map(o => {
+            const isOwner = currentUser && (currentUser.role === 'ADMIN' || o.ownerId === currentUser.userId);
+            return `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:10px 0; border-bottom:1px solid var(--border); font-size:13px;">
+              <div><b>${o.propertyTitle}</b> <span class="tag">${o.status}</span><br>
+              <span class="muted">Buyer: ${o.buyerName} · Offer: <b>${money(o.offerPrice)}</b>${o.counterPrice > 0 ? (' · Counter: <b>' + money(o.counterPrice) + '</b>') : ''}${o.message ? (' · "' + o.message + '"') : ''}</span></div>
+              ${isOwner && o.status === 'PENDING' ? `<div style="display:flex; gap:6px;">
+                <button class="btn blue" style="padding:5px 10px; font-size:12px;" onclick="respondOffer(${o.offerId}, 'ACCEPTED')">Accept</button>
+                <button class="btn light" style="padding:5px 10px; font-size:12px;" onclick="counterOfferPrompt(${o.offerId})">Counter</button>
+                <button class="btn black" style="padding:5px 10px; font-size:12px;" onclick="respondOffer(${o.offerId}, 'REJECTED')">Reject</button>
+              </div>` : ''}
+            </div>`;
+          }).join('') : '<p class="muted">No price offers yet.</p>';
+        } catch (e) {}
+      }
+    } catch (e) { myBox.textContent = 'Could not load your listings.'; }
+
+    if (currentUser.role === 'ADMIN') {
+      adminBox.style.display = 'block';
+      try {
+        const res = await fetch('/api/admin/pending', { credentials: 'include' });
+        const json = await res.json();
+        const pend = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+        adminBox.innerHTML = '<h3 style="margin-top:0;">🛡️ Admin Moderation Queue (' + pend.length + ' Pending)</h3>' + (pend.length ? pend.map(p => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #fde68a;">
+            <div><b>${p.title}</b> (${p.city}) — ${money(p.price)}</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn blue" style="padding:6px 10px; font-size:12px;" onclick="moderateListing(${p.propertyId}, true)">✅ Approve</button>
+              <button class="btn black" style="padding:6px 10px; font-size:12px;" onclick="moderateListing(${p.propertyId}, false)">❌ Reject</button>
+            </div>
+          </div>`).join('') : '<p class="muted">All listings are moderated.</p>');
+      } catch (e) {}
+    } else {
+      adminBox.style.display = 'none';
+    }
+
+    const verifBox = document.getElementById('dashAdminVerifQueue');
+    if (currentUser.role === 'ADMIN' && verifBox) {
+      verifBox.style.display = 'block';
+      try {
+        const res = await fetch('/api/admin/verifications', { credentials: 'include' });
+        const json = await res.json();
+        const pendV = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+        verifBox.innerHTML = '<h3 style="margin-top:0;">🪪 Admin KYC Verification Queue (' + pendV.length + ')</h3>' + (pendV.length ? pendV.map(v => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid #bae6fd;">
+            <div><b>${v.userName || v.userEmail}</b> · ${v.proofType}: ${v.proofNumber}</div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn blue" style="padding:5px 10px; font-size:12px;" onclick="moderateVerification(${v.verificationId}, true)">✅ Verify</button>
+              <button class="btn black" style="padding:5px 10px; font-size:12px;" onclick="moderateVerification(${v.verificationId}, false)">❌ Reject</button>
+            </div>
+          </div>`).join('') : '<p class="muted">No pending KYC verifications.</p>');
+      } catch (e) {}
+    } else if (verifBox) {
+      verifBox.style.display = 'none';
+    }
+
+    const inqBox = document.getElementById('dashInquiries');
+    if (inqBox) {
+      try {
+        const res = await fetch('/api/inquiries', { credentials: 'include' });
+        const json = await res.json();
+        const inqs = (json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+        inqBox.innerHTML = inqs.length ? inqs.map(i => `
+          <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+            <b>${i.propertyTitle || ('Property #' + i.propertyId)}</b><br>
+            <span>${i.senderName || 'User'}: ${i.message}</span>
+          </div>`).join('') : '<p class="muted">No inquiries yet.</p>';
+      } catch (e) {}
+    }
+  } else {
+    sub.textContent = 'Sign in to manage your listings, or view your local visits and shortlist below.';
+    myBox.innerHTML = 'Please <button class="btn blue" style="padding:5px 10px; font-size:12px;" onclick="showPage(\'login\', document.getElementById(\'navLoginBtn\'))">Sign In</button> to manage your listings.';
+    adminBox.style.display = 'none';
+    const verifBox = document.getElementById('dashAdminVerifQueue');
+    if (verifBox) verifBox.style.display = 'none';
+    const inqBox = document.getElementById('dashInquiries');
+    if (inqBox) inqBox.textContent = 'Sign in to view your inquiries.';
+  }
+
+  visitsBox.innerHTML = myBookedVisits.length ? myBookedVisits.map(v => `
+    <div style="padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+      <b>${v.title}</b><br><span class="muted">${v.date} · ${v.slot} · ${v.mode}</span>
+    </div>`).join('') : '<p class="muted">No scheduled site visits yet.</p>';
+
+  const savedProps = properties.filter(p => savedIds.includes(p.id));
+  savedBox.innerHTML = savedProps.length ? savedProps.map(p => `
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+      <span><b>${p.title}</b> (${p.city})</span>
+      <button class="btn light" style="padding:4px 10px; font-size:12px;" onclick="openProperty(${p.id})">Open</button>
+    </div>`).join('') : '<p class="muted">No saved properties yet.</p>';
+}
+
+async function moderateVerification(id, approve) {
+  try {
+    const res = await fetch('/api/admin/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ verificationId: id, approve: String(approve) })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    showToast(approve ? '✅ Owner verified' : '❌ Verification rejected');
+    await renderDashboard();
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function submitKycVerification(e) {
+  e.preventDefault();
+  const st = document.getElementById('kycStatus');
+  if (!currentUser) {
+    st.style.color = '#dc2626';
+    st.textContent = 'Please sign in first to submit KYC.';
+    return;
+  }
+  try {
+    const res = await fetch('/api/verifications', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        proofType: document.getElementById('kycType').value,
+        proofNumber: document.getElementById('kycNum').value.trim(),
+        propertyAddress: document.getElementById('kycAddr').value.trim()
+      })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    st.style.color = '#059669';
+    st.textContent = '✓ Submitted for admin verification!';
+    showToast('🪪 KYC submitted');
+    document.getElementById('kycNum').value = '';
+  } catch (err) {
+    st.style.color = '#dc2626';
+    st.textContent = err.message;
+  }
+}
+
+async function moderateListing(id, approve) {
+  try {
+    const res = await fetch('/api/admin/approve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ propertyId: id, approve: String(approve) })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    showToast(approve ? '✅ Listing approved' : '❌ Listing rejected');
+    await loadPropertiesFromBackend();
+    await renderDashboard();
+  } catch (err) { showToast(err.message, true); }
+}
+
+async function deleteMyListing(id) {
+  if (!confirm('Delete this property listing?')) return;
+  try {
+    const res = await fetch('/api/properties/delete?propertyId=' + id, { method: 'POST', credentials: 'include' });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    showToast('🗑️ Listing deleted');
+    await loadPropertiesFromBackend();
+    await renderDashboard();
+  } catch (err) { showToast(err.message, true); }
+}
+
+function openEditListingModal(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('editPropId').value = id;
+  document.getElementById('editTitle').value = p.title;
+  document.getElementById('editPrice').value = p.price;
+  document.getElementById('editCity').value = p.city;
+  document.getElementById('editAddress').value = p.address;
+  document.getElementById('editLat').value = p.lat || '';
+  document.getElementById('editLng').value = p.lng || '';
+  document.getElementById('editModelUrl').value = p.model3dUrl || '';
+  document.getElementById('editStatusMsg').textContent = '';
+  document.getElementById('editListingModal').style.display = 'block';
+}
+
+async function saveEditListing(e) {
+  e.preventDefault();
+  const id = document.getElementById('editPropId').value;
+  const msg = document.getElementById('editStatusMsg');
+  try {
+    const res = await fetch('/api/properties/update', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        propertyId: id,
+        title: document.getElementById('editTitle').value.trim(),
+        price: document.getElementById('editPrice').value.trim(),
+        city: document.getElementById('editCity').value.trim(),
+        address: document.getElementById('editAddress').value.trim(),
+        latitude: document.getElementById('editLat').value.trim(),
+        longitude: document.getElementById('editLng').value.trim(),
+        model3dUrl: document.getElementById('editModelUrl').value.trim(),
+        listingStatus: document.getElementById('editListingStatus').value
+      })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    showToast('✓ Listing updated');
+    document.getElementById('editListingModal').style.display = 'none';
+    await loadPropertiesFromBackend();
+    await renderDashboard();
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = err.message;
+  }
+}
+
+let activeBookPropId = null;
+function openBookModal(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  activeBookPropId = id;
+  const isRent = p.mode === 'rent' || p.mode === 'lease';
+  document.getElementById('bookPropTitle').textContent = p.title + ' — ' + money(p.price) + (isRent ? '/mo' : '');
+  document.getElementById('bookAmount').value = isRent ? p.price * 2 : Math.round(p.price * 0.05);
+  document.getElementById('bookStatusMsg').textContent = '';
+  document.getElementById('bookModal').style.display = 'block';
+}
+
+async function submitBookProperty(e) {
+  e.preventDefault();
+  const p = properties.find(x => x.id === activeBookPropId);
+  const msg = document.getElementById('bookStatusMsg');
+  if (!currentUser) {
+    msg.style.color = '#dc2626';
+    msg.textContent = 'Please sign in first to submit a reservation or rental application.';
+    return;
+  }
+  const isRent = p && (p.mode === 'rent' || p.mode === 'lease');
+  try {
+    const endpoint = isRent ? '/api/rentals' : '/api/purchases';
+    const body = isRent
+      ? { propertyId: activeBookPropId, securityDeposit: document.getElementById('bookAmount').value, durationMonths: 11 }
+      : { propertyId: activeBookPropId, tokenAmount: document.getElementById('bookAmount').value, paymentMethod: document.getElementById('bookMethod').value };
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(body)
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    msg.style.color = '#059669';
+    msg.textContent = '✓ ' + (json.message || 'Submitted successfully!');
+    showToast('✓ Reservation submitted!');
+    setTimeout(() => { document.getElementById('bookModal').style.display = 'none'; }, 1800);
+  } catch (err) {
+    msg.style.color = '#dc2626';
+    msg.textContent = err.message;
+  }
+}
+
+function handleHashRoute() {
+  const h = (window.location.hash || '').replace('#', '');
+  if (!h) return;
+  if (h.startsWith('property-')) {
+    const pid = Number(h.replace('property-', ''));
+    if (pid) openProperty(pid);
+  } else if (document.getElementById(h)) {
+    if (h === 'dashboard') openDashboard();
+    else if (h === 'mapExplorer') openIndiaMap();
+    else showPage(h, null, true);
+  }
+}
+
 // Initial load
-loadPropertiesFromBackend();
+if (localStorage.getItem('dh_theme') === 'dark') {
+  document.body.classList.add('dark');
+  const tb = document.getElementById('themeBtn');
+  if (tb) tb.textContent = '☀️';
+}
+restoreSession();
+loadPropertiesFromBackend().then(handleHashRoute);
+window.addEventListener('hashchange', handleHashRoute);
+
+function toggleTheme() {
+  const dark = document.body.classList.toggle('dark');
+  localStorage.setItem('dh_theme', dark ? 'dark' : 'light');
+  const tb = document.getElementById('themeBtn');
+  if (tb) tb.textContent = dark ? '☀️' : '🌙';
+}
+
+const I18N = {
+  en: { hero: 'Find Your Dream Property Across India.', nav0: 'Home', nav1: 'Buy Properties', nav2: 'Rentals', nav3: '🗺️ India Map', nav4: 'Sell / List', nav5: 'Dashboard' },
+  hi: { hero: 'भारत भर में अपना सपनों का घर खोजें।', nav0: 'होम', nav1: 'खरीदें', nav2: 'किराया', nav3: '🗺️ भारत मैप', nav4: 'प्रॉपर्टी बेचें', nav5: 'डैशबोर्ड' },
+  kn: { hero: 'ಭಾರತದಾದ್ಯಂತ ನಿಮ್ಮ ಕನಸಿನ ಆಸ್ತಿಯನ್ನು ಹುಡುಕಿ.', nav0: 'ಮುಖಪುಟ', nav1: 'ಖರೀದಿಸಿ', nav2: 'ಬಾಡಿಗೆ', nav3: '🗺️ ಭಾರತ ನಕ್ಷೆ', nav4: 'ಮಾರಾಟ / ಪಟ್ಟಿ', nav5: 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್' }
+};
+function setLang(lang) {
+  const dict = I18N[lang] || I18N.en;
+  const h1 = document.querySelector('.hero h1');
+  if (h1) h1.textContent = dict.hero;
+  const btns = document.querySelectorAll('header nav button');
+  [0,1,2,3,4,5].forEach(i => { if (btns[i] && dict['nav' + i]) btns[i].textContent = dict['nav' + i]; });
+}
+
+let activeOfferPropId = null;
+function openOfferModal(id) {
+  const p = properties.find(x => x.id === id);
+  if (!p) return;
+  activeOfferPropId = id;
+  document.getElementById('offerPropTitle').textContent = p.title + ' (Asking: ' + money(p.price) + ')';
+  document.getElementById('offerAmount').value = Math.round(p.price * 0.95);
+  document.getElementById('offerMsg').value = '';
+  document.getElementById('offerStatusMsg').textContent = '';
+  document.getElementById('offerModal').style.display = 'block';
+}
+
+async function submitOffer(e) {
+  e.preventDefault();
+  const st = document.getElementById('offerStatusMsg');
+  if (!currentUser) { st.style.color = '#dc2626'; st.textContent = 'Please sign in first to submit an offer.'; return; }
+  try {
+    const res = await fetch('/api/offers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({
+        propertyId: activeOfferPropId,
+        offerPrice: document.getElementById('offerAmount').value,
+        message: document.getElementById('offerMsg').value.trim()
+      })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    st.style.color = '#059669';
+    st.textContent = '✓ Offer submitted to owner!';
+    showToast('🤝 Offer submitted!');
+    setTimeout(() => { document.getElementById('offerModal').style.display = 'none'; }, 1500);
+  } catch (err) { st.style.color = '#dc2626'; st.textContent = err.message; }
+}
+
+async function respondOffer(offerId, status, counterPrice) {
+  try {
+    const res = await fetch('/api/offers/respond', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ offerId, status, counterPrice: counterPrice || 0 })
+    });
+    const json = await res.json();
+    if (!res.ok || json.status === 'error') throw new Error(json.message);
+    showToast('Offer ' + status.toLowerCase());
+    await renderDashboard();
+  } catch (err) { showToast(err.message, true); }
+}
+
+function counterOfferPrompt(offerId) {
+  const val = prompt('Enter your counter-offer price (₹):');
+  if (val && Number(val) > 0) respondOffer(offerId, 'COUNTERED', Number(val));
+}
+
+async function loadNearbyAmenities(lat, lng, title, address) {
+  const box = document.getElementById('nearbyAmenitiesList');
+  if (!box) return;
+  box.textContent = 'Searching nearby schools, hospitals, metro & parks (2 km)...';
+  switchPropMap('street', lat, lng, title, address);
+  try {
+    const q = `[out:json][timeout:10];(node["amenity"~"school|hospital|clinic"](around:2000,${lat},${lng});node["railway"~"station|subway_entrance"](around:2000,${lat},${lng});node["leisure"="park"](around:2000,${lat},${lng}););out body 12;`;
+    const res = await fetch('https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q));
+    const data = await res.json();
+    const els = (data && data.elements) ? data.elements.filter(e => e.tags && e.tags.name).slice(0, 8) : [];
+    if (!els.length) { box.textContent = 'No named amenities returned in 2 km radius.'; return; }
+    box.innerHTML = '<b>Nearby Places (2 km):</b> ' + els.map(e => {
+      const dist = haversineKm(lat, lng, e.lat, e.lon).toFixed(1);
+      if (propLeafMap && typeof L !== 'undefined') {
+        L.circleMarker([e.lat, e.lon], { radius: 6, color: '#2563eb' }).addTo(propLeafMap).bindPopup(e.tags.name + ' (' + dist + ' km)');
+      }
+      return `<span class="tag" style="margin:2px;">${e.tags.name} (${dist} km)</span>`;
+    }).join('');
+  } catch (err) { box.textContent = 'Could not fetch Overpass amenities right now.'; }
+}
+
+async function calcCommuteTo(lat, lng) {
+  const dest = document.getElementById('commuteDest')?.value.trim();
+  const out = document.getElementById('commuteResult');
+  if (!dest || !out) return;
+  out.textContent = 'Calculating commute...';
+  const geo = await geocodeQuery(dest + ', India');
+  if (!geo) { out.textContent = 'Could not locate "' + dest + '".'; return; }
+  const km = haversineKm(lat, lng, geo.lat, geo.lng);
+  const driveKm = km * 1.28;
+  const mins = Math.max(5, Math.round((driveKm / 26) * 60));
+  out.innerHTML = `🚗 Est. <b>${driveKm.toFixed(1)} km</b> (~<b>${mins} mins</b> drive) to ${dest}`;
+}
+
+function openAffordModal() {
+  document.getElementById('affordModal').style.display = 'block';
+  calcAffordability();
+}
+
+function calcAffordability() {
+  const income = Number(document.getElementById('affIncome')?.value || 150000);
+  const down = Number(document.getElementById('affDown')?.value || 2000000);
+  const rent = Number(document.getElementById('affRent')?.value || 40000);
+  const maxEmi = income * 0.45;
+  const r = 8.5 / 12 / 100, n = 240;
+  const maxLoan = maxEmi * (Math.pow(1 + r, n) - 1) / (r * Math.pow(1 + r, n));
+  const maxBudget = Math.round(maxLoan + down);
+  const tenYrRent = Math.round(rent * 12 * 10 * 1.35);
+  const out = document.getElementById('affordResult');
+  if (out) {
+    out.innerHTML = `<div style="background:#ecfdf5; padding:12px; border-radius:10px; border:1px solid #a7f3d0;">
+      <div>Max Eligible Property Budget: <b style="color:#059669; font-size:18px;">${money(maxBudget)}</b></div>
+      <div class="muted" style="font-size:12.5px; margin-top:4px;">Max Monthly EMI (45% income): <b>${money(Math.round(maxEmi))}</b> · 10-Yr Rent Outflow Est.: <b>${money(tenYrRent)}</b></div>
+    </div>`;
+  }
+}
+
+async function importBulkCsv() {
+  const file = document.getElementById('bulkCsvFile')?.files?.[0];
+  const st = document.getElementById('bulkCsvStatus');
+  if (!file) { if (st) st.textContent = 'Select a .csv file first.'; return; }
+  const text = await file.text();
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (lines.length < 2) { st.textContent = 'CSV needs a header + at least 1 row.'; return; }
+  const headers = lines[0].split(',').map(h => h.trim());
+  let okCount = 0;
+  for (let i = 1; i < lines.length; i++) {
+    const cols = lines[i].split(',').map(c => c.trim());
+    const obj = {};
+    headers.forEach((h, idx) => { if (cols[idx] !== undefined) obj[h] = cols[idx]; });
+    try {
+      const res = await fetch('/api/properties', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(obj)
+      });
+      if (res.ok) okCount++;
+    } catch (e) {}
+  }
+  st.textContent = '✓ Imported ' + okCount + ' of ' + (lines.length - 1) + ' listings';
+  showToast('📥 Imported ' + okCount + ' listings');
+  await loadPropertiesFromBackend();
+  await renderDashboard();
+}
+
+// --- Sell Form Map Location Picker & Geocoding ---
+let sellMap = null;
+let sellMarker = null;
+
+function setSellCoordinates(lat, lng, label) {
+  const latEl = document.getElementById('sellLat');
+  const lngEl = document.getElementById('sellLng');
+  if (latEl) latEl.value = Number(lat).toFixed(6);
+  if (lngEl) lngEl.value = Number(lng).toFixed(6);
+  if (sellMap) {
+    sellMap.setView([lat, lng], 16);
+    if (sellMarker) sellMarker.setLatLng([lat, lng]);
+    else {
+      sellMarker = L.marker([lat, lng], { draggable: true }).addTo(sellMap);
+      sellMarker.on('dragend', ev => {
+        const pos = ev.target.getLatLng();
+        setSellCoordinates(pos.lat, pos.lng, 'Pinned on map');
+      });
+    }
+    if (label) sellMarker.bindPopup(label).openPopup();
+  }
+}
+
+function initSellMapPicker() {
+  setTimeout(() => {
+    const box = document.getElementById('sellMapPicker');
+    if (!box || typeof L === 'undefined') return;
+    if (!sellMap) {
+      sellMap = L.map('sellMapPicker').setView([12.9716, 77.5946], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(sellMap);
+      sellMap.on('click', ev => {
+        setSellCoordinates(ev.latlng.lat, ev.latlng.lng, 'Selected property location');
+        const st = document.getElementById('sellGeoStatus');
+        if (st) st.textContent = '✓ Exact pin set';
+      });
+    } else {
+      sellMap.invalidateSize();
+    }
+  }, 150);
+}
+
+async function geocodeQuery(q) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent(q), {
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    const data = await res.json();
+    if (Array.isArray(data) && data.length > 0) {
+      return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), display: data[0].display_name };
+    }
+  } catch (err) {}
+  return null;
+}
+
+async function geocodeSellAddress() {
+  const addr = document.getElementById('sellAddress')?.value.trim() || '';
+  const city = document.getElementById('sellCity')?.value.trim() || '';
+  const st = document.getElementById('sellGeoStatus');
+  if (!addr && !city) {
+    if (st) st.textContent = 'Enter city & address first';
+    return;
+  }
+  if (st) st.textContent = 'Searching address...';
+  const geo = await geocodeQuery((addr ? addr + ', ' : '') + city + ', India') || await geocodeQuery(city + ', India');
+  if (geo) {
+    setSellCoordinates(geo.lat, geo.lng, '<b>Exact Location</b><br>' + (addr || city));
+    if (st) st.textContent = '✓ Location found (drag pin to fine-tune)';
+  } else {
+    if (st) st.textContent = 'Could not auto-locate; click on map to pin manually';
+  }
+}
+
+function useMyLocationForSell() {
+  const st = document.getElementById('sellGeoStatus');
+  if (!navigator.geolocation) {
+    if (st) st.textContent = 'GPS not supported in this browser';
+    return;
+  }
+  if (st) st.textContent = 'Getting GPS...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    setSellCoordinates(pos.coords.latitude, pos.coords.longitude, 'Current GPS location');
+    if (st) st.textContent = '✓ GPS location pinned';
+  }, () => {
+    if (st) st.textContent = 'GPS permission denied; click map to pin';
+  });
+}
 
 // --- Interactive Satellite / Street Map Switcher per Property ---
 let propLeafMap = null;
@@ -957,10 +2086,12 @@ function switchPropMap(mode, lat, lng, title, address) {
     lBox.style.display = 'block';
     if (typeof L !== 'undefined') {
       if (propLeafMap) { propLeafMap.remove(); propLeafMap = null; }
-      propLeafMap = L.map('propLeafletBox').setView([lat, lng], 16);
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Satellite Imagery'
-      }).addTo(propLeafMap);
+      propLeafMap = L.map('propLeafletBox').setView([lat, lng], 17);
+      const tileUrl = mode === 'street'
+        ? 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+      const tileAttr = mode === 'street' ? '&copy; OpenStreetMap contributors' : 'Satellite Imagery';
+      L.tileLayer(tileUrl, { attribution: tileAttr }).addTo(propLeafMap);
       L.marker([lat, lng]).addTo(propLeafMap).bindPopup('<b>' + title + '</b><br>' + address).openPopup();
     }
   }
@@ -968,6 +2099,7 @@ function switchPropMap(mode, lat, lng, title, address) {
 
 // --- All-India Map Explorer ---
 let indiaMap = null;
+let indiaMapMarkers = [];
 function openIndiaMap(btn) {
   showPage('mapExplorer', btn);
   setTimeout(() => {
@@ -977,19 +2109,34 @@ function openIndiaMap(btn) {
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(indiaMap);
-    properties.forEach(p => {
-      if (!p.lat || !p.lng) return;
-      const m = L.marker([p.lat, p.lng]).addTo(indiaMap);
-      m.bindPopup(`<div style="min-width:190px;">
-        <img src="${p.img}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;margin-bottom:6px;">
-        <b>${p.title}</b><br><span style="color:#059669;font-weight:800;">${money(p.price)}</span> · ${p.city}, ${p.state}<br>
-        <button onclick="openProperty(${p.id})" style="margin-top:6px;background:#059669;color:#fff;border:0;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;">Open 3D &amp; Details</button>
-      </div>`);
-    });
+    renderIndiaMapPins();
   }, 150);
 }
 
+function renderIndiaMapPins() {
+  if (!indiaMap || typeof L === 'undefined') return;
+  indiaMapMarkers.forEach(m => indiaMap.removeLayer(m));
+  indiaMapMarkers = [];
+  const purp = document.getElementById('mapFilterPurpose')?.value || '';
+  const type = document.getElementById('mapFilterType')?.value || '';
+  const maxP = Number(document.getElementById('mapFilterPrice')?.value || 0);
+  properties.forEach(p => {
+    if (!p.lat || !p.lng) return;
+    if (purp && p.mode !== purp && !(purp === 'rent' && p.mode === 'lease')) return;
+    if (type && p.type !== type) return;
+    if (maxP && p.price > maxP) return;
+    const m = L.marker([p.lat, p.lng]).addTo(indiaMap);
+    m.bindPopup(`<div style="min-width:190px;">
+      <img src="${p.img}" style="width:100%;height:90px;object-fit:cover;border-radius:6px;margin-bottom:6px;">
+      <b>${p.title}</b><br><span style="color:#059669;font-weight:800;">${money(p.price)}</span> · ${p.city}, ${p.state}<br>
+      <button onclick="openProperty(${p.id})" style="margin-top:6px;background:#059669;color:#fff;border:0;padding:5px 10px;border-radius:6px;cursor:pointer;font-weight:700;">${has3dModel(p) ? 'Open 3D &amp; Details' : 'Open Details &amp; Map'}</button>
+    </div>`);
+    indiaMapMarkers.push(m);
+  });
+}
+
 fetch('/health').then(r => r.json()).then(h => {
+  if (h && h.googleMapsKey) googleMapsApiKey = h.googleMapsKey;
   const el = document.getElementById('persistenceBadge');
   if (!el || !h) return;
   el.textContent = h.inMemoryDemo
@@ -1018,6 +2165,83 @@ fetch('/health').then(r => r.json()).then(h => {
       <button class="btn blue" type="submit" style="width:100%; margin-top:8px;">Confirm Appointment</button>
       <div id="visitStatusMsg" style="margin-top:10px; font-weight:700; font-size:13px;"></div>
     </form>
+  </div>
+</div>
+
+<!-- Edit Listing Modal -->
+<div id="editListingModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:135; padding:20px; overflow:auto;">
+  <div class="panel" style="max-width:520px; margin:30px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">✏️ Edit Property Listing</h2>
+      <button class="btn light" onclick="document.getElementById('editListingModal').style.display='none'">✕</button>
+    </div>
+    <form onsubmit="saveEditListing(event)">
+      <input type="hidden" id="editPropId">
+      <div class="field"><label>Title</label><input id="editTitle" required></div>
+      <div class="two" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>Price (₹)</label><input id="editPrice" type="number" required></div>
+        <div class="field"><label>Status</label><select id="editListingStatus"><option value="AVAILABLE">AVAILABLE</option><option value="SOLD">SOLD</option><option value="RENTED">RENTED</option></select></div>
+      </div>
+      <div class="two" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>City</label><input id="editCity" required></div>
+        <div class="field"><label>Address</label><input id="editAddress" required></div>
+      </div>
+      <div class="two" style="grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="field"><label>Latitude</label><input id="editLat" type="number" step="any"></div>
+        <div class="field"><label>Longitude</label><input id="editLng" type="number" step="any"></div>
+      </div>
+      <div class="field"><label>3D Model URL (leave blank to remove 3D model)</label><input id="editModelUrl" placeholder="/models/... or /uploads/..."></div>
+      <button class="btn blue" type="submit" style="width:100%;">Save Changes</button>
+      <div id="editStatusMsg" style="margin-top:8px; font-weight:700; font-size:13px;"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Reserve / Rent Application Modal -->
+<div id="bookModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:135; padding:20px; overflow:auto;">
+  <div class="panel" style="max-width:460px; margin:40px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">💳 Reserve / Apply for Property</h2>
+      <button class="btn light" onclick="document.getElementById('bookModal').style.display='none'">✕</button>
+    </div>
+    <p class="muted" id="bookPropTitle" style="font-weight:700; color:#059669; margin-bottom:12px;"></p>
+    <form onsubmit="submitBookProperty(event)">
+      <div class="field"><label>Token / Deposit Amount (₹)</label><input id="bookAmount" type="number" required></div>
+      <div class="field"><label>Payment Method</label><select id="bookMethod"><option value="UPI">UPI / Instant Transfer</option><option value="NET_BANKING">Net Banking / NEFT</option><option value="CARD">Credit / Debit Card</option></select></div>
+      <button class="btn blue" type="submit" style="width:100%;">Confirm Application</button>
+      <div id="bookStatusMsg" style="margin-top:10px; font-weight:700; font-size:13px;"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Make Offer Modal -->
+<div id="offerModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:135; padding:20px; overflow:auto;">
+  <div class="panel" style="max-width:460px; margin:40px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">🤝 Submit Price Offer</h2>
+      <button class="btn light" onclick="document.getElementById('offerModal').style.display='none'">✕</button>
+    </div>
+    <p class="muted" id="offerPropTitle" style="font-weight:700; color:#059669; margin-bottom:12px;"></p>
+    <form onsubmit="submitOffer(event)">
+      <div class="field"><label>Your Offer Price (₹)</label><input id="offerAmount" type="number" required></div>
+      <div class="field"><label>Note to Owner (optional)</label><textarea id="offerMsg" placeholder="e.g. Ready for immediate token & 30-day registration"></textarea></div>
+      <button class="btn blue" type="submit" style="width:100%;">Submit Offer</button>
+      <div id="offerStatusMsg" style="margin-top:10px; font-weight:700; font-size:13px;"></div>
+    </form>
+  </div>
+</div>
+
+<!-- Affordability & Rent-vs-Buy Planner Modal -->
+<div id="affordModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); backdrop-filter:blur(4px); z-index:135; padding:20px; overflow:auto;">
+  <div class="panel" style="max-width:480px; margin:40px auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h2 style="margin:0;">💰 Affordability &amp; Rent-vs-Buy</h2>
+      <button class="btn light" onclick="document.getElementById('affordModal').style.display='none'">✕</button>
+    </div>
+    <div class="field"><label>Monthly Net Income (₹)</label><input id="affIncome" type="number" value="150000" oninput="calcAffordability()"></div>
+    <div class="field"><label>Available Down Payment (₹)</label><input id="affDown" type="number" value="2500000" oninput="calcAffordability()"></div>
+    <div class="field"><label>Current Monthly Rent (₹)</label><input id="affRent" type="number" value="40000" oninput="calcAffordability()"></div>
+    <div id="affordResult" style="margin-top:12px;"></div>
   </div>
 </div>
 </body>

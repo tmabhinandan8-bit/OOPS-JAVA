@@ -2308,6 +2308,7 @@ public class RealEstateBackend {
         final AtomicInteger verifSeq = new AtomicInteger(50);
         final AtomicInteger reviewSeq = new AtomicInteger(60);
         final AtomicInteger inquirySeq = new AtomicInteger(70);
+        final AtomicInteger offerSeq = new AtomicInteger(90);
         final AtomicInteger auditSeq = new AtomicInteger(80);
 
         final Map<Integer, User> users = new ConcurrentHashMap<>();
@@ -2320,6 +2321,7 @@ public class RealEstateBackend {
         final Map<Integer, Set<Integer>> favoritesByUser = new ConcurrentHashMap<>();
         final List<PropertyReview> reviews = new CopyOnWriteArrayList<>();
         final List<PropertyInquiry> inquiries = new CopyOnWriteArrayList<>();
+        final List<Map<String, Object>> offers = new CopyOnWriteArrayList<>();
         final List<AuditLogEntry> auditLogs = new CopyOnWriteArrayList<>();
 
         private InMemoryStore() {
@@ -2355,6 +2357,7 @@ public class RealEstateBackend {
             p1.setResidentialType("VILLA"); p1.setFurnishingStatus("FULLY_FURNISHED"); p1.setFeatured(true);
             p1.setLocality("Vijayanagar 2nd Stage"); p1.setAddress("42 Heritage Boulevard, Vijayanagar"); p1.setPincode("570017");
             p1.setLatitude(12.3375); p1.setLongitude(76.6182);
+            p1.setModel3dUrl("/models/modern_home.glb");
             p1.setApprovalStatus("APPROVED"); p1.setListingStatus("AVAILABLE");
             p1.setDescription("Sun-drenched architectural villa featuring double-height living room, Italian marble foyer, landscaped courtyard, solar water heating, and EV-ready 2-car porch.");
             p1.setAmenities(Arrays.asList("Private Garden", "EV Charging", "Solar Backup", "Modular Kitchen", "24x7 Security", "Home Automation"));
@@ -2371,6 +2374,7 @@ public class RealEstateBackend {
             p2.setResidentialType("APARTMENT"); p2.setFurnishingStatus("FULLY_FURNISHED"); p2.setFeatured(true);
             p2.setLocality("Indiranagar 100ft Rd"); p2.setAddress("19th Floor, Aurelia Crest, Indiranagar"); p2.setPincode("560038");
             p2.setLatitude(12.9784); p2.setLongitude(77.6408);
+            p2.setModel3dUrl("/models/light_interior.glb");
             p2.setApprovalStatus("APPROVED"); p2.setListingStatus("AVAILABLE");
             p2.setDescription("Panoramic city views from wrap-around terrace, concierge lobby, infinity rooftop pool, soundproof glazing, 5 mins to Indiranagar Metro.");
             p2.setAmenities(Arrays.asList("Infinity Pool", "Concierge", "Sky Gym", "Central AC", "Metro Proximity"));
@@ -2389,6 +2393,7 @@ public class RealEstateBackend {
             p3.setCommercialType("OFFICE_SPACE"); p3.setCommercialUsage("IT / FinTech / Corporate HQ"); p3.setPowerBackup(true);
             p3.setState("Karnataka"); p3.setCity("Bengaluru"); p3.setLocality("Outer Ring Road, Bellandur"); p3.setAddress("Tower B, Emerald Tech Park"); p3.setPincode("560103");
             p3.setLatitude(12.9279); p3.setLongitude(77.6762);
+            p3.setModel3dUrl("/models/city_tower.glb");
             p3.setApprovalStatus("APPROVED"); p3.setListingStatus("AVAILABLE"); p3.setFeatured(true);
             p3.setDescription("Plug-and-play 60-seat architectural workspace with boardrooms, biometric access, twin DG backup, and cafeteria access.");
             p3.setAmenities(Arrays.asList("100% Power Backup", "Dual Fiber", "Conference Suites", "Covered Parking", "LEED Platinum"));
@@ -2425,6 +2430,7 @@ public class RealEstateBackend {
             p5.setBedrooms(4); p5.setBathrooms(5); p5.setHasGarden(true); p5.setHasSwimmingPool(true);
             p5.setState("Goa"); p5.setCity("Goa"); p5.setLocality("Assagao Valley"); p5.setAddress("Casa Verde, Assagao"); p5.setPincode("403507");
             p5.setLatitude(15.5955); p5.setLongitude(73.7745);
+            p5.setModel3dUrl("/models/lanai_villa.glb");
             p5.setApprovalStatus("APPROVED"); p5.setListingStatus("AVAILABLE"); p5.setFeatured(true);
             p5.setDescription("Restored laterite stone courtyard villa with lap pool, tropical orchard, outdoor gazebo dining, and strong luxury homestay rental yield.");
             p5.setAmenities(Arrays.asList("Private Lap Pool", "Mango Orchard", "Staff Quarters", "Outdoor Bar", "Smart Security"));
@@ -2460,6 +2466,7 @@ public class RealEstateBackend {
             p7.setBuildingType("MIXED_USE_COMPLEX"); p7.setConstructionStatus("READY_TO_MOVE"); p7.setBuilderName("Verma Signature Estates");
             p7.setState("Telangana"); p7.setCity("Hyderabad"); p7.setLocality("Madhapur"); p7.setAddress("Plot 88, Cyber Towers Road, Madhapur, Hyderabad"); p7.setPincode("500081");
             p7.setLatitude(17.4486); p7.setLongitude(78.3908);
+            p7.setModel3dUrl("/models/city_tower.glb");
             p7.setApprovalStatus("APPROVED"); p7.setListingStatus("AVAILABLE"); p7.setFeatured(false);
             p7.setDescription("Newly completed 5-floor glass facade building with ground retail, 16 luxury suites, 2 basement parking decks, and solar microgrid.");
             p7.setAmenities(Arrays.asList("2 Elevators", "Basement Parking", "Fire NOC", "Solar Microgrid", "OC Received"));
@@ -2509,6 +2516,7 @@ public class RealEstateBackend {
             p10.setBedrooms(3); p10.setBathrooms(3); p10.setHasGarden(true); p10.setHasSwimmingPool(false);
             p10.setState("Karnataka"); p10.setCity("Coorg"); p10.setLocality("Pollibetta"); p10.setAddress("Misty Ridge Estate, Pollibetta"); p10.setPincode("571215");
             p10.setLatitude(12.2389); p10.setLongitude(75.9532);
+            p10.setModel3dUrl("/models/garden_house.glb");
             p10.setApprovalStatus("APPROVED"); p10.setListingStatus("AVAILABLE");
             p10.setDescription("Work-from-hills sanctuary surrounded by bamboo groves, gigabit fiber link, wrap-around deck, and fireplace lounge.");
             p10.setAmenities(Arrays.asList("Gigabit Fiber", "Fireplace", "Fruit Orchard", "Caretaker"));
@@ -2546,6 +2554,7 @@ public class RealEstateBackend {
             p13.setResidentialType("PENTHOUSE"); p13.setFurnishingStatus("FULLY_FURNISHED"); p13.setFeatured(true);
             p13.setLocality("Bandra West"); p13.setAddress("Tower 1, Sea View Enclave, Carter Road, Bandra West"); p13.setPincode("400050");
             p13.setLatitude(19.0657); p13.setLongitude(72.8271);
+            p13.setModel3dUrl("/models/interior_suite.glb");
             p13.setApprovalStatus("APPROVED"); p13.setListingStatus("AVAILABLE");
             p13.setDescription("Ultra-exclusive sea-facing penthouse offering 180-degree Arabian Sea vistas, private elevator access, Italian marble floors, and 4 stilt car parks.");
             p13.setAmenities(Arrays.asList("Sea Facing", "Private Terrace Pool", "Concierge Desk", "4 Car Parking", "High Speed Lifts", "24x7 Security"));
@@ -2575,6 +2584,7 @@ public class RealEstateBackend {
             p15.setResidentialType("VILLA"); p15.setFurnishingStatus("SEMI_FURNISHED"); p15.setFeatured(true);
             p15.setLocality("Koregaon Park"); p15.setAddress("Villa 12, Green Oaks Enclave, North Main Road, Koregaon Park"); p15.setPincode("411001");
             p15.setLatitude(18.5362); p15.setLongitude(73.8940);
+            p15.setModel3dUrl("/models/modern_home.glb");
             p15.setApprovalStatus("APPROVED"); p15.setListingStatus("AVAILABLE");
             p15.setDescription("Bespoke architectural residence in Pune's most leafy prime neighborhood. Features private lawn, skylit dining foyer, and EV charging.");
             p15.setAmenities(Arrays.asList("Private Lawn", "EV Charging", "Pet Friendly", "Solar Water Heating"));
@@ -2605,6 +2615,7 @@ public class RealEstateBackend {
             p17.setResidentialType("VILLA"); p17.setFurnishingStatus("FULLY_FURNISHED"); p17.setFeatured(true);
             p17.setLocality("Candolim"); p17.setAddress("Villa 4, Aguada Fort Road, Candolim Beach"); p17.setPincode("403515");
             p17.setLatitude(15.5186); p17.setLongitude(73.7686);
+            p17.setModel3dUrl("/models/lanai_villa.glb");
             p17.setApprovalStatus("APPROVED"); p17.setListingStatus("AVAILABLE");
             p17.setDescription("Restored Portuguese heritage villa 300 meters from Candolim beach. Private infinity swimming pool, laterite stone architecture, and lush tropical palms.");
             p17.setAmenities(Arrays.asList("Beach Walking Distance", "Private Pool", "Heritage Architecture", "Homestay License Ready"));
@@ -2648,6 +2659,7 @@ public class RealEstateBackend {
             p20.setResidentialType("VILLA"); p20.setFurnishingStatus("FULLY_FURNISHED"); p20.setFeatured(true);
             p20.setLocality("R.A. Puram"); p20.setAddress("8 Boat Club Road, R.A. Puram, Chennai"); p20.setPincode("600028");
             p20.setLatitude(13.0234); p20.setLongitude(80.2520);
+            p20.setModel3dUrl("/models/lanai_villa.glb");
             p20.setApprovalStatus("APPROVED"); p20.setListingStatus("AVAILABLE");
             p20.setDescription("Ultra-premium estate in Chennai's most coveted VIP pincode. Overlooks Adyar river, landscaped private lawn, and marble finish.");
             p20.setAmenities(Arrays.asList("VIP Neighborhood", "Riverfront", "100% Power Backup", "Private Security Post"));
@@ -2678,6 +2690,7 @@ public class RealEstateBackend {
             p22.setResidentialType("APARTMENT"); p22.setFurnishingStatus("FULLY_FURNISHED"); p22.setFeatured(true);
             p22.setLocality("Vasant Vihar"); p22.setAddress("A-Block, Poorvi Marg, Vasant Vihar, New Delhi"); p22.setPincode("110057");
             p22.setLatitude(28.5603); p22.setLongitude(77.1627);
+            p22.setModel3dUrl("/models/interior_studio.glb");
             p22.setApprovalStatus("APPROVED"); p22.setListingStatus("AVAILABLE");
             p22.setDescription("Sprawling builder floor in diplomat row. Italian marble, central VRV air conditioning, servant quarters, and 3 reserved parking spaces.");
             p22.setAmenities(Arrays.asList("Diplomatic Row", "Central AC", "Servant Quarters", "3 Covered Car Parking"));
@@ -2734,6 +2747,7 @@ public class RealEstateBackend {
             p26.setResidentialType("VILLA"); p26.setFurnishingStatus("SEMI_FURNISHED"); p26.setFeatured(true);
             p26.setLocality("Panampilly Nagar"); p26.setAddress("27 Heritage Agrahara Lane, Panampilly Nagar, Ernakulam, Kochi"); p26.setPincode("682036");
             p26.setLatitude(9.9636); p26.setLongitude(76.2982);
+            p26.setModel3dUrl("/models/garden_house.glb");
             p26.setApprovalStatus("APPROVED"); p26.setListingStatus("AVAILABLE");
             p26.setDescription("Classic Kerala Nalukettu architecture with terracotta Mangalore tile roof, open courtyard rain harvesting, separate North-East Pooja Temple Room, wood-paneled living room, and kitchen.");
             p26.setAmenities(Arrays.asList("Dedicated Pooja Temple Room", "Terracotta Tile Roof", "Open Courtyard", "Tulsi Vrindavan"));
@@ -2762,6 +2776,7 @@ public class RealEstateBackend {
             p28.setResidentialType("VILLA"); p28.setFurnishingStatus("FULLY_FURNISHED"); p28.setFeatured(true);
             p28.setLocality("C-Scheme"); p28.setAddress("Haveli 12, Bhagwan Das Road, C-Scheme, Jaipur"); p28.setPincode("302001");
             p28.setLatitude(26.9048); p28.setLongitude(75.7985);
+            p28.setModel3dUrl("/models/modern_home.glb");
             p28.setApprovalStatus("APPROVED"); p28.setListingStatus("AVAILABLE");
             p28.setDescription("Royal Pink City sandstone villa with arched jharokha balconies, marble Pooja Mandir room, courtyard fountain, and modern modular kitchen.");
             p28.setAmenities(Arrays.asList("Marble Pooja Mandir", "Courtyard Fountain", "Sandstone Facade", "Vaastu Compliant"));
@@ -2808,6 +2823,7 @@ public class RealEstateBackend {
             p31.setState("Maharashtra"); p31.setCity("Mumbai"); p31.setLocality("Worli Sea Face");
             p31.setAddress("Tower A & B, Annie Besant Road, Worli, Mumbai"); p31.setPincode("400018");
             p31.setLatitude(19.0176); p31.setLongitude(72.8172);
+            p31.setModel3dUrl("/models/city_tower.glb");
             p31.setApprovalStatus("APPROVED"); p31.setListingStatus("AVAILABLE"); p31.setFeatured(true);
             p31.setDescription("Flagship 18-floor twin tower landmark with glass curtain facade, 64 luxury & commercial suites, 3-level basement parking, helipad deck, and LEED Gold rating.");
             p31.setAmenities(Arrays.asList("18 Floors", "64 Units", "Helipad Sky Deck", "3-Level Basement Parking", "LEED Gold Certified"));
@@ -2824,6 +2840,7 @@ public class RealEstateBackend {
             p32.setState("Karnataka"); p32.setCity("Bengaluru"); p32.setLocality("Outer Ring Road");
             p32.setAddress("Plot 45, Bellandur Gate, Outer Ring Road, Bengaluru"); p32.setPincode("560103");
             p32.setLatitude(12.9260); p32.setLongitude(77.6762);
+            p32.setModel3dUrl("/models/city_tower.glb");
             p32.setApprovalStatus("APPROVED"); p32.setListingStatus("AVAILABLE"); p32.setFeatured(true);
             p32.setDescription("14-story Grade-A glass corporate tower with food court podium, 42 modular office suites, 100% DG power backup, and EV charging bays.");
             p32.setAmenities(Arrays.asList("14 Floors", "42 Office Suites", "Food Court Podium", "100% DG Backup", "EV Charging"));
@@ -3234,9 +3251,15 @@ public class RealEstateBackend {
                 p.setOwnerVerified(true);
             }
             if (p.getLatitude() == 0 && p.getLongitude() == 0) {
-                double[] coords = defaultCityCoords(p.getCity());
-                p.setLatitude(coords[0] + ((pid % 7) - 3) * 0.008);
-                p.setLongitude(coords[1] + ((pid % 5) - 2) * 0.008);
+                double[] geo = geocodeAddress(p.getAddress(), p.getLocality(), p.getCity(), p.getState(), p.getPincode());
+                if (geo != null) {
+                    p.setLatitude(geo[0]);
+                    p.setLongitude(geo[1]);
+                } else {
+                    double[] coords = defaultCityCoords(p.getCity());
+                    p.setLatitude(coords[0]);
+                    p.setLongitude(coords[1]);
+                }
             }
             if (p.getPrimaryImageUrl() == null || p.getPrimaryImageUrl().trim().isEmpty()) {
                 if (p.getImageUrls() != null && !p.getImageUrls().isEmpty()) {
@@ -3267,7 +3290,21 @@ public class RealEstateBackend {
             if (params.containsKey("city") && !params.get("city").trim().isEmpty()) existing.setCity(params.get("city").trim());
             if (params.containsKey("locality")) existing.setLocality(params.get("locality"));
             if (params.containsKey("address")) existing.setAddress(params.get("address"));
+            if (params.containsKey("latitude") && !params.get("latitude").trim().isEmpty()) {
+                double latVal = parseDoubleOrDefault(params.get("latitude"), 0.0);
+                if (latVal != 0.0) existing.setLatitude(latVal);
+            }
+            if (params.containsKey("longitude") && !params.get("longitude").trim().isEmpty()) {
+                double lngVal = parseDoubleOrDefault(params.get("longitude"), 0.0);
+                if (lngVal != 0.0) existing.setLongitude(lngVal);
+            }
             if (params.containsKey("model3dUrl")) existing.setModel3dUrl(params.get("model3dUrl"));
+            if (params.containsKey("listingStatus") && !params.get("listingStatus").trim().isEmpty()) {
+                String ls = params.get("listingStatus").trim().toUpperCase(Locale.ROOT);
+                if ("AVAILABLE".equals(ls) || "SOLD".equals(ls) || "RENTED".equals(ls)) {
+                    existing.setListingStatus(ls);
+                }
+            }
             if (params.containsKey("model3dFormat") && !params.get("model3dFormat").trim().isEmpty()) {
                 existing.setModel3dFormat(params.get("model3dFormat").trim().toUpperCase(Locale.ROOT));
             }
@@ -3550,6 +3587,8 @@ public class RealEstateBackend {
             base.put("locality", p.getLocality() != null ? p.getLocality() : p.getCity());
             base.put("address", p.getAddress() != null ? p.getAddress() : p.getCity());
             base.put("pincode", p.getPincode());
+            if (p.getLatitude() != 0) base.put("latitude", p.getLatitude());
+            if (p.getLongitude() != 0) base.put("longitude", p.getLongitude());
             if (p.getModel3dUrl() != null && !p.getModel3dUrl().trim().isEmpty()) {
                 base.put("model_3d_url", p.getModel3dUrl().trim());
             }
@@ -3662,14 +3701,65 @@ public class RealEstateBackend {
             if (c.contains("mysur") || c.contains("myso") || c.contains("hootgalli") || c.contains("vijayanagar") || c.contains("kuvempunagar")) return new double[]{12.2958, 76.6394};
             if (c.contains("bengal") || c.contains("bangal") || c.contains("whitefield") || c.contains("indiranagar")) return new double[]{12.9716, 77.5946};
             if (c.contains("mumbai") || c.contains("bandra") || c.contains("worli") || c.contains("andheri")) return new double[]{19.0760, 72.8777};
-            if (c.contains("pune") || c.contains("hinjewadi")) return new double[]{18.5204, 73.8567};
+            if (c.contains("pune") || c.contains("hinjewadi") || c.contains("hinjawadi")) return new double[]{18.5204, 73.8567};
             if (c.contains("goa") || c.contains("panaji") || c.contains("candolim") || c.contains("calangute")) return new double[]{15.4909, 73.8278};
             if (c.contains("hyderabad") || c.contains("gachibowli") || c.contains("hitec")) return new double[]{17.3850, 78.4867};
-            if (c.contains("chennai") || c.contains("omr")) return new double[]{13.0827, 80.2707};
-            if (c.contains("delhi") || c.contains("noida") || c.contains("gurgaon")) return new double[]{28.6139, 77.2090};
+            if (c.contains("chennai") || c.contains("omr") || c.contains("adyar")) return new double[]{13.0827, 80.2707};
+            if (c.contains("delhi") || c.contains("noida") || c.contains("gurgaon") || c.contains("gurugram")) return new double[]{28.6139, 77.2090};
             if (c.contains("coorg") || c.contains("madikeri")) return new double[]{12.4244, 75.7382};
             if (c.contains("mangal")) return new double[]{12.9141, 74.8560};
+            if (c.contains("kochi") || c.contains("ernakulam")) return new double[]{9.9312, 76.2673};
+            if (c.contains("thrissur")) return new double[]{10.5276, 76.2144};
+            if (c.contains("madurai")) return new double[]{9.9252, 78.1198};
+            if (c.contains("jaipur")) return new double[]{26.9124, 75.7873};
+            if (c.contains("ahmedabad")) return new double[]{23.0225, 72.5714};
+            if (c.contains("kolkata")) return new double[]{22.5726, 88.3639};
+            if (c.contains("mandya") || c.contains("srirangapatna")) return new double[]{12.5218, 76.8951};
+            if (c.contains("coimbatore")) return new double[]{11.0168, 76.9558};
+            if (c.contains("chandigarh")) return new double[]{30.7333, 76.7794};
+            if (c.contains("lucknow")) return new double[]{26.8467, 80.9462};
+            if (c.contains("indore")) return new double[]{22.7196, 75.8577};
+            if (c.contains("surat")) return new double[]{21.1702, 72.8311};
+            if (c.contains("visakhapatnam") || c.contains("vizag")) return new double[]{17.6868, 83.2185};
+            if (c.contains("thiruvananthapuram") || c.contains("trivandrum")) return new double[]{8.5241, 76.9366};
+            if (c.contains("ooty") || c.contains("udhagamandalam")) return new double[]{11.4102, 76.6950};
+            if (c.contains("udaipur")) return new double[]{24.5854, 73.7125};
             return new double[]{12.2958, 76.6394};
+        }
+
+        private static double[] geocodeAddress(String address, String locality, String city, String state, String pincode) {
+            try {
+                StringBuilder q = new StringBuilder();
+                if (address != null && !address.trim().isEmpty()) q.append(address.trim()).append(", ");
+                if (locality != null && !locality.trim().isEmpty() && (address == null || !address.toLowerCase(Locale.ROOT).contains(locality.trim().toLowerCase(Locale.ROOT)))) {
+                    q.append(locality.trim()).append(", ");
+                }
+                if (city != null && !city.trim().isEmpty()) q.append(city.trim()).append(", ");
+                if (state != null && !state.trim().isEmpty()) q.append(state.trim()).append(", ");
+                if (pincode != null && !pincode.trim().isEmpty()) q.append(pincode.trim()).append(", ");
+                q.append("India");
+                String encoded = URLEncoder.encode(q.toString(), StandardCharsets.UTF_8.name());
+                java.net.URL url = new java.net.URL("https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" + encoded);
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                conn.setRequestMethod("GET");
+                conn.setConnectTimeout(3000);
+                conn.setReadTimeout(3000);
+                conn.setRequestProperty("User-Agent", "DreamHomeRealEstate/2.1 (contact@dreamhome.local)");
+                if (conn.getResponseCode() == 200) {
+                    try (BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                        StringBuilder sb = new StringBuilder();
+                        String line;
+                        while ((line = br.readLine()) != null) sb.append(line);
+                        List<Map<String, Object>> results = JsonUtil.parseListOfMaps(sb.toString());
+                        if (results != null && !results.isEmpty()) {
+                            double lat = JsonUtil.getDouble(results.get(0), "lat");
+                            double lon = JsonUtil.getDouble(results.get(0), "lon");
+                            if (lat != 0 && lon != 0) return new double[]{lat, lon};
+                        }
+                    }
+                }
+            } catch (Exception ignored) {}
+            return null;
         }
 
         private static Property mapJdbcProperty(ResultSet rs) throws SQLException {
@@ -3704,8 +3794,17 @@ public class RealEstateBackend {
             p.setOwnerEmail(rs.getString("email"));
             p.setOwnerPhone(rs.getString("mobile_number"));
             p.setOwnerVerified(rs.getBoolean("is_verified"));
-            double[] coords = defaultCityCoords(p.getCity());
-            p.setLatitude(coords[0]); p.setLongitude(coords[1]);
+            double dbLat = 0, dbLng = 0;
+            try {
+                dbLat = rs.getDouble("latitude");
+                dbLng = rs.getDouble("longitude");
+            } catch (SQLException ignored) {}
+            if (dbLat != 0 && dbLng != 0) {
+                p.setLatitude(dbLat); p.setLongitude(dbLng);
+            } else {
+                double[] coords = defaultCityCoords(p.getCity());
+                p.setLatitude(coords[0]); p.setLongitude(coords[1]);
+            }
             return p;
         }
 
@@ -3842,19 +3941,10 @@ public class RealEstateBackend {
             p.setImageUrls(imgs);
 
             String m3d = JsonUtil.getString(r, "model_3d_url");
-            if (m3d == null || m3d.isEmpty()) {
-                if ("PLOT".equals(catCode)) {
-                    m3d = "https://cdn.jsdelivr.net/gh/kavyasenthamarai/3d-property-f@main/models/home1.glb";
-                } else if ("FARMHOUSE".equals(catCode) || "AGRICULTURAL".equals(catCode)) {
-                    m3d = "https://cdn.jsdelivr.net/gh/bandurchencko/lived-in-houses@main/docs/glb/workshop-house-2020.glb";
-                } else if ("COMMERCIAL".equals(catCode)) {
-                    m3d = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/LittlestTokyo.glb";
-                } else {
-                    m3d = "https://cdn.jsdelivr.net/gh/bandurchencko/lived-in-houses@main/docs/glb/red-stone-garden-house-7.glb";
-                }
+            if (m3d != null && !m3d.trim().isEmpty()) {
+                p.setModel3dUrl(m3d.trim());
+                p.setModel3dFormat("GLB");
             }
-            p.setModel3dUrl(m3d);
-            p.setModel3dFormat("GLB");
             p.setHdriPreset("daylight");
 
             double[] coords = defaultCityCoords(p.getCity());
@@ -4000,7 +4090,7 @@ public class RealEstateBackend {
                     + "\"dbIdlePool\":" + DBConnection.getInstance().getIdlePoolSize() + ","
                     + "\"persistenceMode\":" + JsonUtil.escape(activePersistenceMode.name()) + ","
                     + "\"inMemoryDemo\":" + (activePersistenceMode == PersistenceMode.IN_MEMORY_DEMO) + ","
-                    + "\"supabaseConfigured\":false,"
+                    + "\"supabaseConfigured\":" + SupabaseClient.getInstance().isConfigured() + ","
                     + "\"uptimeSeconds\":" + uptime + ","
                     + "\"activeSessions\":" + sessionManager.activeCount() + ","
                     + "\"notificationsDispatched\":" + AsyncNotificationService.getInstance().getProcessedCount() + ","
@@ -4019,6 +4109,7 @@ public class RealEstateBackend {
             server.createContext("/api/favorites", withApiSafety(new FavoriteHandler()));
             server.createContext("/api/reviews", withApiSafety(new ReviewHandler()));
             server.createContext("/api/inquiries", withApiSafety(new InquiryHandler()));
+            server.createContext("/api/offers", withApiSafety(new OfferHandler()));
             server.createContext("/api/notifications", withApiSafety(new NotificationHandler()));
             server.createContext("/api/tools/calculate", withApiSafety(new CalculatorHandler()));
             server.createContext("/api/uploads", withApiSafety(new UploadHandler()));
@@ -4428,39 +4519,18 @@ public class RealEstateBackend {
     public static String resolveModel3dUrl(Property p) {
         if (p.getModel3dUrl() != null && !p.getModel3dUrl().trim().isEmpty()) {
             String u = p.getModel3dUrl().trim();
-            if (u.startsWith("/uploads/") || u.startsWith("/models/")) {
+            if (u.startsWith("/uploads/") || u.startsWith("/models/") || u.startsWith("http://") || u.startsWith("https://")) {
                 return u;
             }
         }
-        String cat = p.getCategoryCode() != null ? p.getCategoryCode().toUpperCase(Locale.ROOT) : "RESIDENTIAL";
-        String title = p.getTitle() != null ? p.getTitle().toLowerCase(Locale.ROOT) : "";
-        int pid = Math.abs(p.getPropertyId());
-
-        if ("COMMERCIAL".equals(cat) || "BUILDING".equals(cat) || title.contains("tech park") || title.contains("office") || title.contains("tower")) {
-            return title.contains("office") ? "/models/light_interior.glb" : "/models/city_tower.glb";
-        }
-        if ("FARMHOUSE".equals(cat) || "AGRICULTURAL".equals(cat) || title.contains("farm") || title.contains("estate") || title.contains("garden") || title.contains("plantation")) {
-            return "/models/garden_house.glb";
-        }
-        if ("PLOT".equals(cat) || title.contains("plot") || title.contains("site")) {
-            return "/models/workshop_loft.glb";
-        }
-        if (title.contains("apartment") || title.contains("flat") || title.contains("penthouse") || title.contains("condo")) {
-            return (pid % 2 == 0) ? "/models/light_interior.glb" : "/models/city_tower.glb";
-        }
-        if (title.contains("villa") || title.contains("courtyard") || title.contains("bungalow") || title.contains("beach")) {
-            return (pid % 2 == 0) ? "/models/lanai_villa.glb" : "/models/modern_home.glb";
-        }
-        return "/models/modern_home.glb";
+        return "";
     }
 
     public static String resolveModel3dFormat(Property p) {
         if (p.getModel3dUrl() != null && !p.getModel3dUrl().trim().isEmpty()) {
             return p.getModel3dFormat() != null ? p.getModel3dFormat() : "GLB";
         }
-        String cat = p.getCategoryCode() != null ? p.getCategoryCode().toUpperCase(Locale.ROOT) : "RESIDENTIAL";
-        if ("PLOT".equals(cat) || "AGRICULTURAL".equals(cat)) return "TERRAIN_3D";
-        return p.getModel3dFormat() != null ? p.getModel3dFormat() : "GLB";
+        return "";
     }
 
     public static String resolveHdriPreset(Property p) {
@@ -4647,6 +4717,9 @@ public class RealEstateBackend {
                 return b64;
             }
             byte[] bytes = Base64.getDecoder().decode(b64.replaceAll("\\s+", ""));
+            if (bytes.length > 5 * 1024 * 1024) {
+                throw new IllegalArgumentException("Photo exceeds 5 MB maximum upload size.");
+            }
             File uploadsDir = new File("src/main/webapp/uploads").getCanonicalFile();
             if (!uploadsDir.exists()) uploadsDir.mkdirs();
             String filename = "prop_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().substring(0, 8) + "." + ext;
@@ -4665,12 +4738,21 @@ public class RealEstateBackend {
         try {
             String b64 = modelData.trim();
             String ext = "glb";
-            if (originalName != null && originalName.toLowerCase(Locale.ROOT).endsWith(".gltf")) ext = "gltf";
+            if (originalName != null && !originalName.trim().isEmpty()) {
+                String lower = originalName.trim().toLowerCase(Locale.ROOT);
+                if (lower.endsWith(".gltf")) ext = "gltf";
+                else if (!lower.endsWith(".glb")) {
+                    throw new IllegalArgumentException("Only .glb and .gltf 3D models are supported.");
+                }
+            }
             if (b64.startsWith("data:")) {
                 int comma = b64.indexOf(',');
                 if (comma >= 0) b64 = b64.substring(comma + 1);
             }
             byte[] bytes = Base64.getDecoder().decode(b64.replaceAll("\\s+", ""));
+            if (bytes.length > 25 * 1024 * 1024) {
+                throw new IllegalArgumentException("3D model exceeds 25 MB maximum upload size.");
+            }
             File uploadsDir = new File("src/main/webapp/uploads").getCanonicalFile();
             if (!uploadsDir.exists()) uploadsDir.mkdirs();
             String filename = "model_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().substring(0, 8) + "." + ext;
@@ -4715,8 +4797,7 @@ public class RealEstateBackend {
                 if ("POST".equals(method) || "PUT".equals(method) || "DELETE".equals(method)) {
                     User u = getSessionUser(ex);
                     if (u == null) {
-                        u = InMemoryStore.getInstance().users.get(4); // Default to Rohan Kulkarni (Seller)
-                        if (u == null) u = InMemoryStore.getInstance().users.values().iterator().next();
+                        throw new UnauthorizedAccessException("Please sign in to create, update, or delete property listings.");
                     }
                     if ("DELETE".equals(method) || path.endsWith("/delete")) {
                         int id = requireInt(params, "propertyId");
@@ -4760,6 +4841,12 @@ public class RealEstateBackend {
                         p.setLocality(params.get("locality") != null && !params.get("locality").isEmpty() ? params.get("locality") : p.getCity());
                         p.setAddress(params.get("address") != null && !params.get("address").isEmpty() ? params.get("address") : (p.getLocality() + ", " + p.getCity()));
                         p.setPincode(params.get("pincode") != null && !params.get("pincode").isEmpty() ? params.get("pincode") : "570001");
+                        double reqLat = parseDoubleOrDefault(params.get("latitude"), 0.0);
+                        double reqLng = parseDoubleOrDefault(params.get("longitude"), 0.0);
+                        if (reqLat != 0.0 && reqLng != 0.0) {
+                            p.setLatitude(reqLat);
+                            p.setLongitude(reqLng);
+                        }
 
                         if (p instanceof ResidentialProperty) {
                             ResidentialProperty rp = (ResidentialProperty) p;
@@ -5789,6 +5876,78 @@ public class RealEstateBackend {
                         }
                     }
                     sendJson(ex, 200, JsonUtil.success("Inquiries", JsonUtil.toJson(out)));
+                }
+            } catch (Exception e) {
+                handleException(ex, e);
+            }
+        }
+    }
+
+    private static class OfferHandler implements HttpHandler {
+        @Override
+        public void handle(HttpExchange ex) throws IOException {
+            try {
+                User u = requireUser(ex);
+                String path = ex.getRequestURI().getPath();
+                Map<String, String> params = parseBody(ex);
+                InMemoryStore store = InMemoryStore.getInstance();
+                if ("POST".equalsIgnoreCase(ex.getRequestMethod()) && path.endsWith("/respond")) {
+                    int oid = requireInt(params, "offerId");
+                    String status = params.get("status") != null ? params.get("status").trim().toUpperCase(Locale.ROOT) : "ACCEPTED";
+                    if (!"ACCEPTED".equals(status) && !"REJECTED".equals(status) && !"COUNTERED".equals(status)) {
+                        throw new InvalidPropertyDataException("Invalid offer status.");
+                    }
+                    Map<String, Object> target = null;
+                    for (Map<String, Object> o : store.offers) {
+                        if (JsonUtil.getInt(o, "offerId") == oid) { target = o; break; }
+                    }
+                    if (target == null) throw new InvalidPropertyDataException("Offer not found.");
+                    int ownerId = JsonUtil.getInt(target, "ownerId");
+                    if (!u.isAdministrator() && ownerId != u.getUserId()) {
+                        throw new UnauthorizedAccessException("Only the property owner can respond to this offer.");
+                    }
+                    target.put("status", status);
+                    if ("COUNTERED".equals(status)) {
+                        double cp = parseDoubleOrDefault(params.get("counterPrice"), 0.0);
+                        if (cp <= 0) throw new InvalidPropertyDataException("Counter price must be greater than 0.");
+                        target.put("counterPrice", cp);
+                    }
+                    store.recordAudit(u, "OFFER_" + status, "OFFER", oid, "Offer #" + oid + " marked " + status);
+                    sendJson(ex, 200, JsonUtil.success("Offer " + status.toLowerCase(Locale.ROOT), JsonUtil.toJson(target)));
+                } else if ("POST".equalsIgnoreCase(ex.getRequestMethod())) {
+                    int pid = requireInt(params, "propertyId");
+                    Property p = propertyDAO.getById(pid);
+                    double offerPrice = parseDoubleOrDefault(params.get("offerPrice"), 0.0);
+                    if (offerPrice <= 0) throw new InvalidPropertyDataException("Offer price must be greater than 0.");
+                    String msg = params.get("message") != null ? params.get("message").trim() : "";
+                    int oid = store.offerSeq.getAndIncrement();
+                    Map<String, Object> offer = new LinkedHashMap<>();
+                    offer.put("offerId", oid);
+                    offer.put("propertyId", pid);
+                    offer.put("propertyTitle", p.getTitle());
+                    offer.put("buyerId", u.getUserId());
+                    offer.put("buyerName", u.getFullName());
+                    offer.put("ownerId", p.getOwnerId());
+                    offer.put("ownerName", p.getOwnerName());
+                    offer.put("askingPrice", p.getPrice());
+                    offer.put("offerPrice", offerPrice);
+                    offer.put("counterPrice", 0.0);
+                    offer.put("status", "PENDING");
+                    offer.put("message", msg);
+                    offer.put("createdAt", Instant.now().toString());
+                    store.offers.add(0, offer);
+                    store.recordAudit(u, "OFFER_SUBMITTED", "OFFER", oid, "Offer on Property #" + pid + " for " + offerPrice);
+                    sendJson(ex, 200, JsonUtil.success("Offer submitted to owner", JsonUtil.toJson(offer)));
+                } else {
+                    List<Map<String, Object>> out = new ArrayList<>();
+                    for (Map<String, Object> o : store.offers) {
+                        int bId = JsonUtil.getInt(o, "buyerId");
+                        int oId = JsonUtil.getInt(o, "ownerId");
+                        if (u.isAdministrator() || bId == u.getUserId() || oId == u.getUserId()) {
+                            out.add(o);
+                        }
+                    }
+                    sendJson(ex, 200, JsonUtil.success("Offers", JsonUtil.toJson(out)));
                 }
             } catch (Exception e) {
                 handleException(ex, e);

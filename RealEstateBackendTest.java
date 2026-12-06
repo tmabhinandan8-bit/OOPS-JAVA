@@ -63,6 +63,18 @@ public class RealEstateBackendTest {
         assertEquals("resolveVideoUrl trims explicit video URL",
                 "/uploads/videos/prop_135.mp4", RealEstateBackend.resolveVideoUrl(customPlot));
 
+        // 5. resolveModel3dUrl returns empty string when property has no 3D model
+        RealEstateBackend.Plot emptyModelPlot = new RealEstateBackend.Plot();
+        assertEquals("resolveModel3dUrl returns empty string when unset",
+                "", RealEstateBackend.resolveModel3dUrl(emptyModelPlot));
+        assertEquals("resolveModel3dFormat returns empty string when unset",
+                "", RealEstateBackend.resolveModel3dFormat(emptyModelPlot));
+
+        // 6. resolveModel3dUrl preserves explicit 3D model URL
+        customPlot.setModel3dUrl("  /models/modern_home.glb  ");
+        assertEquals("resolveModel3dUrl trims explicit model URL",
+                "/models/modern_home.glb", RealEstateBackend.resolveModel3dUrl(customPlot));
+
         System.out.println("\nSummary: " + passed + " passed, " + failed + " failed.");
         if (failed > 0) {
             System.exit(1);

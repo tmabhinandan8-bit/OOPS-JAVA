@@ -198,7 +198,6 @@
   <div id="landAdvisorCard"></div>
   <model-viewer
     id="glbViewer"
-    src="/models/modern_home.glb"
     alt="3D property model"
     camera-controls
     min-camera-orbit="auto 0deg auto"
@@ -206,6 +205,11 @@
     shadow-intensity="1.2"
     environment-image="neutral">
   </model-viewer>
+  <div id="no3dOverlay" style="display:none; position:absolute; inset:0; z-index:20; background:#0f172a; color:#f8fafc; align-items:center; justify-content:center; flex-direction:column; text-align:center; padding:24px;">
+    <div style="font-size:44px; margin-bottom:10px;">🏠</div>
+    <h2 style="margin:0 0 8px; font-size:20px;">No 3D Model Available</h2>
+    <p style="margin:0; color:#94a3b8; max-width:420px; font-size:13px;">This property does not have an uploaded 3D architectural model.</p>
+  </div>
   <div class="hint-badge">Left-drag: Turn 360° freely · Right-drag: Pan · Scroll: Zoom · Toggle 📏 Dimensions above</div>
 </div>
 
@@ -1024,12 +1028,20 @@ async function init() {
       document.getElementById('prop-heading').textContent = p.title || 'Property 3D View';
       document.getElementById('prop-location').textContent = '📍 ' + (p.locality || p.city || 'Mysuru') + ', ' + (p.state || 'Karnataka');
       document.getElementById('prop-price').textContent = '₹' + Number(p.price || 0).toLocaleString('en-IN') + (p.purpose === 'RENT' ? ' / mo' : '');
-      glbViewer.setAttribute('src', p.model3dUrl || '/models/modern_home.glb');
+      if (!p.model3dUrl || !String(p.model3dUrl).trim()) {
+        const no3d = document.getElementById('no3dOverlay');
+        if (no3d) no3d.style.display = 'flex';
+        glbViewer.removeAttribute('src');
+        glbViewer.classList.remove('active');
+        return;
+      }
+      glbViewer.setAttribute('src', p.model3dUrl.trim());
       buildProperty3D(p);
       return;
     }
   } catch (e) { console.warn(e); }
-  buildProperty3D({ propertyId: Number(propId) || 101, categoryCode: 'RESIDENTIAL', title: 'Luxury Villa', propertyArea: 3400 });
+  const no3d = document.getElementById('no3dOverlay');
+  if (no3d) no3d.style.display = 'flex';
 }
 
 init();
